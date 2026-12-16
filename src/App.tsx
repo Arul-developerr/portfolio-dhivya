@@ -6,7 +6,7 @@ import {
   Routes,
   useLocation,
 } from 'react-router-dom';
-import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
+import { LayoutGroup, motion } from 'framer-motion';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -78,7 +78,8 @@ function RouteLoadingFallback() {
 function AppShell() {
   const { theme, toggleTheme } = useTheme();
   const { prefersReducedMotion, isLowEnd } = useDeviceCapabilities();
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const { pathname } = location;
   const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
@@ -107,12 +108,12 @@ function AppShell() {
 
   // Reset scroll to top cleanly on every route navigation
   useEffect(() => {
+    window.scrollTo(0, 0);
     if (lenisRef.current) {
       lenisRef.current.scrollTo(0, { immediate: true });
-    } else {
-      window.scrollTo({ top: 0, behavior: 'auto' });
     }
-    ScrollTrigger.refresh();
+    const timer = window.setTimeout(() => ScrollTrigger.refresh(), 120);
+    return () => window.clearTimeout(timer);
   }, [pathname]);
 
   const scrollToTop = () => {
@@ -132,45 +133,37 @@ function AppShell() {
 
       <HeaderNav theme={theme} onToggleTheme={toggleTheme} />
 
-      <main id="main-content" className="flex-1">
+      <main id="main-content" className="flex-1 relative">
+        {!prefersReducedMotion && (
+          <motion.div
+            key={`curtain-${pathname}`}
+            aria-hidden="true"
+            initial={{ scaleX: 1, opacity: 0.45 }}
+            animate={{ scaleX: 0, opacity: 0 }}
+            transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+            style={{ transformOrigin: 'right center' }}
+            className="pointer-events-none fixed inset-x-0 top-0 h-1 z-[60] bg-gradient-to-r from-orchid via-lavender to-peach"
+          />
+        )}
         <LayoutGroup>
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={pathname}
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={prefersReducedMotion ? undefined : { opacity: 0, y: -10 }}
-              transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-              className="relative"
-            >
-              {!prefersReducedMotion && (
-                <motion.div
-                  aria-hidden="true"
-                  initial={{ scaleX: 1, opacity: 0.32 }}
-                  animate={{ scaleX: 0, opacity: 0 }}
-                  transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-                  style={{ transformOrigin: 'right center' }}
-                  className="pointer-events-none fixed inset-x-0 top-0 h-1 z-[60] bg-gradient-to-r from-orchid via-lavender to-peach"
-                />
-              )}
-              <Suspense fallback={<RouteLoadingFallback />}>
-                <Routes>
-                  <Route path="/" element={<HomePage />} />
-                  <Route path="/about" element={<AboutPage />} />
-                  <Route path="/projects" element={<ProjectsPage />} />
-                  <Route path="/projects/:slug" element={<ProjectDetailPage />} />
-                  <Route path="/skills" element={<SkillsPage />} />
-                  <Route path="/experience" element={<ExperiencePage />} />
-                  <Route path="/showcase" element={<ShowcasePage />} />
-                  <Route path="/journey" element={<JourneyPage />} />
-                  <Route path="/achievements" element={<AchievementsPage />} />
-                  <Route path="/resume" element={<ResumePage />} />
-                  <Route path="/contact" element={<ContactPage />} />
-                  <Route path="*" element={<NotFoundPage />} />
-                </Routes>
-              </Suspense>
-            </motion.div>
-          </AnimatePresence>
+          <div key={pathname} className="route-enter">
+            <Suspense fallback={<RouteLoadingFallback />}>
+              <Routes location={location}>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/about" element={<AboutPage />} />
+                <Route path="/projects" element={<ProjectsPage />} />
+                <Route path="/projects/:slug" element={<ProjectDetailPage />} />
+                <Route path="/skills" element={<SkillsPage />} />
+                <Route path="/experience" element={<ExperiencePage />} />
+                <Route path="/showcase" element={<ShowcasePage />} />
+                <Route path="/journey" element={<JourneyPage />} />
+                <Route path="/achievements" element={<AchievementsPage />} />
+                <Route path="/resume" element={<ResumePage />} />
+                <Route path="/contact" element={<ContactPage />} />
+                <Route path="*" element={<NotFoundPage />} />
+              </Routes>
+            </Suspense>
+          </div>
         </LayoutGroup>
       </main>
 

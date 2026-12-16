@@ -48,20 +48,24 @@ export function ExperiencePage() {
       cards.forEach((card, idx) => {
         gsap.from(card, {
           x: idx % 2 === 0 ? -24 : 24,
-          opacity: 0,
-          duration: 0.55,
+          opacity: 0.15,
+          duration: 0.5,
           ease: 'power3.out',
           clearProps: 'transform,opacity',
           scrollTrigger: {
             trigger: card,
-            start: 'top 88%',
+            start: 'top 94%',
             once: true,
           },
         });
       });
     }, container);
 
-    return () => ctx.revert();
+    const refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 100);
+    return () => {
+      window.clearTimeout(refreshTimer);
+      ctx.revert();
+    };
   }, [isLowEnd, prefersReducedMotion]);
 
   return (

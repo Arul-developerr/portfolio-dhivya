@@ -1,0 +1,40 @@
+:root {
+  /* Core Brand Palette */
+  --bg-main: #F3F5FA;
+  --surface-white: #FFFFFF;
+  --bg-dark: #111A30;
+  --surface-dark: #1B2640;
+
+  /* Accents */
+  --accent-primary: #3548F4;
+  --accent-primary-hover: #2536D9;
+  --accent-secondary: #BEC8FF;
+  --accent-coral: #FF806B;
+  --accent-coral-ink: #B53624;
+
+  /* Typography & Borders */
+  --text-main: #111A30;
+  --text-secondary: #535E75;
+  --text-on-dark: #F3F5FA;
+  --text-muted-on-dark: #B6C2DE;
+  --border-light: #D6DBE7;
+  --border-dark: #2B395B;
+
+  /* Semantic Surfaces & Elevation */
+  --shadow-card: 0 12px 32px -12px rgba(17, 26, 48, 0.08);
+  --shadow-card-hover: 0 22px 44px -14px rgba(53, 72, 244, 0.16);
+  --shadow-dark: 0 24px 54px -16px rgba(6, 10, 22, 0.55);
+
+  /* Typography Fluid Scale */
+  --text-hero: clamp(2.5rem, 5.2vw + 0.65rem, 6.25rem);
+  --text-section: clamp(1.75rem, 2.8vw + 0.75rem, 3.75rem);
+  --text-subdisplay: clamp(1.375rem, 1.5vw + 0.75rem, 2.25rem);
+  --text-body: clamp(1rem, 0.25vw + 0.9375rem, 1.125rem);
+
+  /* Motion Timing */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 150ms;
+  --dur-card: 240ms;
+  --dur-menu: 380ms;
+  --dur-reveal: 560ms;
+}

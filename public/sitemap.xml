@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>/</loc><priority>1.0</priority></url>
+  <url><loc>/about</loc><priority>0.8</priority></url>
+  <url><loc>/projects</loc><priority>0.9</priority></url>
+  <url><loc>/projects/janaseva-360</loc><priority>0.8</priority></url>
+  <url><loc>/projects/fakeguard-ai</loc><priority>0.8</priority></url>
+  <url><loc>/projects/smart-flood-risk-watch</loc><priority>0.8</priority></url>
+  <url><loc>/projects/hr-employee-management-system</loc><priority>0.7</priority></url>
+  <url><loc>/projects/campuspulse</loc><priority>0.7</priority></url>
+  <url><loc>/projects/smart-ambulance-dispatch</loc><priority>0.7</priority></url>
+  <url><loc>/projects/public-infrastructure-monitor</loc><priority>0.7</priority></url>
+  <url><loc>/projects/clinic-appointment-desk</loc><priority>0.7</priority></url>
+  <url><loc>/projects/community-food-connect</loc><priority>0.7</priority></url>
+  <url><loc>/projects/trip-assist-india</loc><priority>0.7</priority></url>
+  <url><loc>/skills</loc><priority>0.8</priority></url>
+  <url><loc>/showcase</loc><priority>0.8</priority></url>
+  <url><loc>/journey</loc><priority>0.8</priority></url>
+  <url><loc>/achievements</loc><priority>0.8</priority></url>
+  <url><loc>/resume</loc><priority>0.8</priority></url>
+  <url><loc>/contact</loc><priority>0.8</priority></url>
+</urlset>

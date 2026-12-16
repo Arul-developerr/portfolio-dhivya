@@ -1,275 +1,211 @@
 import { useEffect, useRef, useState } from 'react';
-import { JOURNEY_CHAPTERS } from '../data/journey';
-import { PROFILE } from '../data/profile';
-import { useDocumentMeta } from '../hooks/useDocumentMeta';
-import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
-import { ButtonLink } from '../components/ui/ButtonLink';
+import { AnimatePresence, motion } from 'framer-motion';
+import { PORTFOLIO_DATA } from '../data/portfolioData';
+import { useDeviceCapabilities } from '../hooks/useDeviceCapabilities';
+import { usePageSeo } from '../hooks/usePageSeo';
+import { PageHeaderBanner } from '../components/PageHeaderBanner';
 
 export function JourneyPage() {
-  useDocumentMeta({
-    title: `Learning Journey — ${PROFILE.fullName}`,
+  usePageSeo({
+    title: `Learning Journey — ${PORTFOLIO_DATA.owner.name}`,
     description:
-      'Eight verified chapters from starting B.Tech Information Technology at Excel Engineering College to backend engineering, 200 LeetCode problems, and 2028 readiness.',
+      'Eight-chapter rotating dial timeline covering undergraduate studies, Java & SQL foundations, 200 LeetCode problems, certifications, and 10 built projects.',
   });
 
+  const { prefersReducedMotion } = useDeviceCapabilities();
   const [activeIndex, setActiveIndex] = useState(0);
-  const chapterRefs = useRef<Array<HTMLElement | null>>([]);
-  const reducedMotion = usePrefersReducedMotion();
+  const dialRef = useRef<HTMLDivElement | null>(null);
+  const chapterRefs = useRef<Array<HTMLLIElement | null>>([]);
+  const draggingDial = useRef(false);
+
+  const chapters = PORTFOLIO_DATA.journey;
+  const total = chapters.length;
+  const activeChapter = chapters[activeIndex];
+  const angleDeg = ((activeIndex + 1) / total) * 360;
 
   useEffect(() => {
     const onScroll = () => {
-      const viewportTrigger = window.innerHeight * 0.4;
-      let nextIdx = 0;
-
-      chapterRefs.current.forEach((el, idx) => {
+      const triggerY = window.innerHeight * 0.45;
+      let idx = 0;
+      chapterRefs.current.forEach((el, i) => {
         if (!el) return;
         const rect = el.getBoundingClientRect();
-        if (rect.top <= viewportTrigger) {
-          nextIdx = idx;
-        }
+        if (rect.top <= triggerY) idx = i;
       });
-
-      if (
-        window.innerHeight + window.scrollY >=
-        document.documentElement.scrollHeight - 24
-      ) {
-        nextIdx = JOURNEY_CHAPTERS.length - 1;
-      }
-
-      setActiveIndex(nextIdx);
+      setActiveIndex(idx);
     };
 
-    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const progressRatio = (activeIndex + 1) / JOURNEY_CHAPTERS.length;
-  const angleDeg = progressRatio * 360;
-  const activeChapter = JOURNEY_CHAPTERS[activeIndex];
-
-  const scrollToChapter = (idx: number) => {
-    const el = chapterRefs.current[idx];
-    if (!el) return;
-    el.scrollIntoView({
-      behavior: reducedMotion ? 'auto' : 'smooth',
-      block: 'center',
-    });
+  const updateFromPointer = (clientX: number, clientY: number) => {
+    if (!dialRef.current) return;
+    const rect = dialRef.current.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    let deg = (Math.atan2(clientY - cy, clientX - cx) * 180) / Math.PI + 90;
+    if (deg < 0) deg += 360;
+    const nextIdx = Math.min(total - 1, Math.max(0, Math.floor((deg / 360) * total)));
+    setActiveIndex(nextIdx);
   };
 
   return (
     <div>
-      {/* Header */}
-      <section className="bg-bg-main bg-tech-grid-light border-b border-line-light py-14 sm:py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
-          <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent-primary font-semibold flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-accent-coral" aria-hidden="true" />
-            <span>Chronological Progression · 8 Chapters</span>
-          </p>
-          <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-ink-main">
-            Learning{' '}
-            <span className="font-editorial-italic font-normal text-accent-primary">
-              journey
-            </span>
-          </h1>
-          <p className="text-base sm:text-lg text-ink-secondary max-w-[62ch] leading-relaxed">
-            From undergraduate foundations in Information Technology at Excel Engineering College to backend architecture, 200 solved LeetCode problems, and ten built projects.
-          </p>
+      <PageHeaderBanner
+        kicker="Eight Chapters · Rotating Dial Timeline"
+        titleBefore="Year by"
+        titleItalic="year"
+        titleAfter="progression"
+        subtitle="Drag the circular dial or scroll through the eight verified chapters from starting B.Tech IT to preparing for backend engineering roles in 2028."
+      />
 
-          {/* Mobile Compact Chapter Bar (No pinned scroll hijacking) */}
-          <div className="lg:hidden pt-3">
-            <div className="flex items-center justify-between text-xs font-mono text-ink-secondary mb-2">
-              <span>
-                {activeChapter.stepLabel} · {activeChapter.title}
-              </span>
-              <span className="tabular-nums">
-                {String(activeIndex + 1).padStart(2, '0')} / {JOURNEY_CHAPTERS.length}
-              </span>
-            </div>
-            <div className="h-2 rounded-full bg-line-light overflow-hidden">
-              <div
-                className="h-full bg-accent-primary transition-all duration-300"
-                style={{ width: `${progressRatio * 100}%` }}
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Main Timeline Composition */}
-      <section className="bg-surface-white py-12 sm:py-20">
+      <section className="py-12 sm:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-            {/* Desktop Sticky Dial Column */}
-            <aside className="hidden lg:block lg:col-span-5 lg:sticky lg:top-24">
-              <div className="rounded-3xl bg-bg-dark text-ink-light border border-line-dark p-8 space-y-6 shadow-[var(--shadow-dark)]">
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs uppercase tracking-[0.16em] text-accent-secondary">
-                    Progression Dial
-                  </span>
-                  <span className="font-mono text-xs text-accent-coral">
-                    {activeChapter.focusTag}
-                  </span>
-                </div>
-
-                {/* Precision Dial */}
-                <div className="relative w-56 h-56 mx-auto my-2 flex items-center justify-center">
-                  {/* Outer graduation ring */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+            {/* Circular Dial */}
+            <div className="lg:col-span-5 lg:sticky lg:top-24">
+              <div className="rounded-[2rem] glass-panel p-6 sm:p-8 space-y-6">
+                <div
+                  ref={dialRef}
+                  role="slider"
+                  tabIndex={0}
+                  aria-label="Learning journey rotating chapter dial"
+                  aria-valuemin={1}
+                  aria-valuemax={total}
+                  aria-valuenow={activeIndex + 1}
+                  onKeyDown={(e) => {
+                    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                      e.preventDefault();
+                      setActiveIndex((i) => Math.min(total - 1, i + 1));
+                    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                      e.preventDefault();
+                      setActiveIndex((i) => Math.max(0, i - 1));
+                    }
+                  }}
+                  onPointerDown={(e) => {
+                    draggingDial.current = true;
+                    e.currentTarget.setPointerCapture(e.pointerId);
+                    updateFromPointer(e.clientX, e.clientY);
+                  }}
+                  onPointerMove={(e) => {
+                    if (draggingDial.current) updateFromPointer(e.clientX, e.clientY);
+                  }}
+                  onPointerUp={() => {
+                    draggingDial.current = false;
+                  }}
+                  onPointerCancel={() => {
+                    draggingDial.current = false;
+                  }}
+                  className="relative w-56 h-56 sm:w-64 sm:h-64 mx-auto cursor-grab active:cursor-grabbing select-none touch-none"
+                >
                   <div
-                    className="absolute inset-0 rounded-full border border-line-dark"
+                    aria-hidden="true"
+                    className="absolute inset-0 rounded-full border border-[var(--border-hairline)]"
                     style={{
-                      background: `conic-gradient(#3548F4 ${angleDeg}deg, rgba(190, 200, 255, 0.14) 0deg)`,
+                      background: `conic-gradient(var(--accent-primary) ${angleDeg}deg, rgba(212,169,90,0.16) 0deg)`,
                       WebkitMask:
                         'radial-gradient(farthest-side, transparent calc(100% - 10px), #000 0)',
                       mask: 'radial-gradient(farthest-side, transparent calc(100% - 10px), #000 0)',
-                      transition: reducedMotion ? 'none' : 'all 0.45s cubic-bezier(0.16, 1, 0.3, 1)',
+                      transition: prefersReducedMotion
+                        ? 'none'
+                        : 'all 400ms cubic-bezier(0.16, 1, 0.3, 1)',
                     }}
-                    aria-hidden="true"
                   />
-
-                  {/* Rotated hand */}
                   <div
                     aria-hidden="true"
-                    className="absolute left-1/2 bottom-1/2 w-0.5 h-[84px] -ml-px bg-accent-secondary origin-bottom"
+                    className="absolute left-1/2 bottom-1/2 w-[2px] h-[88px] -ml-px bg-gold origin-bottom"
                     style={{
                       transform: `rotate(${angleDeg}deg)`,
-                      transition: reducedMotion
+                      transition: prefersReducedMotion
                         ? 'none'
-                        : 'transform 0.45s cubic-bezier(0.16, 1, 0.3, 1)',
+                        : 'transform 450ms cubic-bezier(0.16, 1, 0.3, 1)',
                     }}
                   >
-                    <span className="block w-2.5 h-2.5 rounded-full bg-accent-coral -ml-[4px] -mt-1" />
+                    <span className="block w-3 h-3 rounded-full bg-orchid -ml-[5px] -mt-1.5 shadow-md" />
                   </div>
-
-                  {/* Center readout */}
-                  <div className="relative z-10 w-36 h-36 rounded-full bg-surface-dark border border-line-dark flex flex-col items-center justify-center text-center">
-                    <span className="font-display text-4xl font-bold tabular-nums text-ink-light">
-                      {String(activeIndex + 1).padStart(2, '0')}
+                  <div className="absolute inset-7 rounded-full bg-canvas/90 border border-[var(--border-hairline)] flex flex-col items-center justify-center text-center p-4 pointer-events-none">
+                    <span className="font-serif italic text-4xl sm:text-5xl text-orchid tabular-nums">
+                      {activeChapter.chapter}
                     </span>
-                    <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-accent-secondary">
-                      of 0{JOURNEY_CHAPTERS.length}
+                    <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-aubergine-muted mt-1">
+                      of 0{total} Chapters
                     </span>
                   </div>
                 </div>
 
-                <div className="text-center space-y-1">
-                  <p className="font-display text-xl font-bold text-ink-light">
-                    {activeChapter.title}
-                  </p>
-                  <p className="text-xs text-ink-mutedDark leading-relaxed">
-                    {activeChapter.headline}
-                  </p>
-                </div>
-
-                {/* Quick Chapter Jump Index */}
-                <div className="grid grid-cols-2 gap-1.5 pt-2 border-t border-line-dark">
-                  {JOURNEY_CHAPTERS.map((chap, idx) => {
-                    const isCurrent = idx === activeIndex;
-                    return (
-                      <button
-                        key={chap.id}
-                        type="button"
-                        onClick={() => scrollToChapter(idx)}
-                        className={`text-left px-3 py-2 rounded-lg font-mono text-xs transition-colors ${
-                          isCurrent
-                            ? 'bg-accent-primary text-white font-semibold'
-                            : 'text-ink-mutedDark hover:bg-surface-dark hover:text-white'
-                        }`}
-                      >
-                        0{idx + 1}. {chap.title}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </aside>
-
-            {/* Right Chronological Chapters Column */}
-            <div className="lg:col-span-7">
-              <ol className="relative border-l-2 border-line-light ml-3 sm:ml-4 space-y-10 pb-6">
-                {JOURNEY_CHAPTERS.map((chapter, idx) => {
-                  const isActive = idx === activeIndex;
-                  return (
-                    <li
-                      key={chapter.id}
-                      ref={(el) => {
-                        chapterRefs.current[idx] = el;
-                      }}
-                      className="pl-7 sm:pl-10 relative"
+                <div className="min-h-[112px] text-center border-t border-[var(--border-hairline)] pt-5">
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={activeChapter.id}
+                      initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={prefersReducedMotion ? undefined : { opacity: 0, y: -8 }}
+                      transition={{ duration: 0.25 }}
+                      className="space-y-1.5"
                     >
-                      {/* Node dot */}
-                      <span
-                        aria-hidden="true"
-                        className={`absolute -left-[9px] top-1.5 w-4 h-4 rounded-full border-2 transition-colors ${
-                          isActive
-                            ? 'bg-accent-primary border-white ring-4 ring-accent-primary/20'
-                            : 'bg-surface-white border-accent-primary/60'
-                        }`}
-                      />
-
-                      <article
-                        className={`rounded-2xl border p-6 sm:p-8 transition-all duration-200 ${
-                          isActive
-                            ? 'bg-bg-main border-accent-primary/60 shadow-[var(--shadow-card)]'
-                            : 'bg-surface-white border-line-light'
-                        }`}
-                      >
-                        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                          <span className="font-mono text-xs uppercase tracking-[0.16em] text-accent-primary font-semibold">
-                            {chapter.stepLabel} · {chapter.title}
-                          </span>
-                          <span className="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-surface-white border border-line-light text-ink-secondary">
-                            {chapter.focusTag}
-                          </span>
-                        </div>
-
-                        <h2 className="font-display text-2xl sm:text-3xl font-bold text-ink-main">
-                          {chapter.headline}
-                        </h2>
-
-                        <p className="text-sm sm:text-base text-ink-secondary mt-3 leading-relaxed">
-                          {chapter.summary}
-                        </p>
-
-                        <ul className="mt-5 space-y-2 border-t border-line-light pt-4">
-                          {chapter.highlights.map((bullet) => (
-                            <li
-                              key={bullet}
-                              className="text-sm text-ink-main flex items-start gap-2.5"
-                            >
-                              <span
-                                className="w-1.5 h-1.5 rounded-full bg-accent-coral shrink-0 mt-2"
-                                aria-hidden="true"
-                              />
-                              <span>{bullet}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </article>
-                    </li>
-                  );
-                })}
-              </ol>
-
-              <div className="mt-8 rounded-2xl bg-bg-main border border-line-light p-6 flex flex-wrap items-center justify-between gap-4">
-                <div>
-                  <p className="font-display font-bold text-lg text-ink-main">
-                    Next step: explore her credentials &amp; résumé
-                  </p>
-                  <p className="text-sm text-ink-secondary">
-                    See verified academic performance, certifications, and project catalogue.
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-3">
-                  <ButtonLink to="/achievements" variant="primary" icon="arrow">
-                    Achievements
-                  </ButtonLink>
-                  <ButtonLink to="/resume" variant="secondary" icon="resume">
-                    Résumé
-                  </ButtonLink>
+                      <p className="font-mono text-xs uppercase tracking-[0.14em] text-gold-ink">
+                        {activeChapter.label}
+                      </p>
+                      <h2 className="font-serif text-2xl font-semibold text-aubergine">
+                        {activeChapter.title}
+                      </h2>
+                      <p className="text-sm text-aubergine-muted">{activeChapter.summary}</p>
+                    </motion.div>
+                  </AnimatePresence>
                 </div>
               </div>
             </div>
+
+            {/* 8 Chapters List */}
+            <ol className="lg:col-span-7 space-y-5">
+              {chapters.map((chapter, idx) => {
+                const isCurrent = idx === activeIndex;
+                return (
+                  <li
+                    key={chapter.id}
+                    ref={(el) => {
+                      chapterRefs.current[idx] = el;
+                    }}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setActiveIndex(idx)}
+                      className={`w-full text-left rounded-3xl glass-panel p-6 sm:p-7 transition-all duration-200 ${
+                        isCurrent
+                          ? 'border-orchid shadow-[var(--shadow-glow)]'
+                          : 'opacity-85 hover:opacity-100 hover:border-orchid/60'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2 mb-2">
+                        <span className="font-mono text-xs uppercase tracking-[0.14em] text-orchid font-medium">
+                          {chapter.label}
+                        </span>
+                        <span className="font-serif italic text-xl text-gold-ink">
+                          {chapter.chapter}
+                        </span>
+                      </div>
+                      <h3 className="font-serif text-2xl sm:text-3xl font-semibold text-aubergine">
+                        {chapter.title}
+                      </h3>
+                      <p className="text-sm text-aubergine-muted mt-1.5 leading-relaxed">
+                        {chapter.summary}
+                      </p>
+                      <ul className="mt-4 flex flex-wrap gap-2">
+                        {chapter.highlights.map((hl) => (
+                          <li
+                            key={hl}
+                            className="text-xs px-3 py-1 rounded-full bg-canvas/85 border border-[var(--border-aubergine)] text-aubergine"
+                          >
+                            {hl}
+                          </li>
+                        ))}
+                      </ul>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
           </div>
         </div>
       </section>

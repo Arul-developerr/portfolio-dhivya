@@ -1,182 +1,198 @@
 import { useMemo, useState } from 'react';
-import { Search, X } from 'lucide-react';
-import { PROJECT_CATEGORIES, ProjectCategory, PROJECTS } from '../data/projects';
-import { PROFILE } from '../data/profile';
-import { useDocumentMeta } from '../hooks/useDocumentMeta';
-import { ProjectCard } from '../components/projects/ProjectCard';
-import { EmptyState } from '../components/ui/EmptyState';
-import { ButtonLink } from '../components/ui/ButtonLink';
+import { Link } from 'react-router-dom';
+import { ArrowUpRight, Search, X } from 'lucide-react';
+import {
+  CONFIRMED_TECH_FILTERS,
+  PROJECT_CATEGORIES,
+  ProjectCategory,
+  PROJECTS,
+} from '../data/projects';
+import { PORTFOLIO_DATA } from '../data/portfolioData';
+import { usePageSeo } from '../hooks/usePageSeo';
+import { PageHeaderBanner } from '../components/PageHeaderBanner';
+import { ProjectCard } from '../components/ProjectCard';
 
 export function ProjectsPage() {
-  useDocumentMeta({
-    title: `Projects (10) — ${PROFILE.fullName}`,
+  usePageSeo({
+    title: `Projects (10) — ${PORTFOLIO_DATA.owner.name}`,
     description:
-      'Complete searchable catalogue of ten software and AI projects by Dhivyadharshini Ramesh across AI, Public Safety, Management, and Community domains.',
+      'Gallery of all 10 projects by Dhivyadharshini Ramesh with category and technology filters.',
   });
 
-  const [selectedCategory, setSelectedCategory] = useState<'All' | ProjectCategory>('All');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState<'All' | ProjectCategory>('All');
+  const [techFilter, setTechFilter] = useState<string>('All');
+  const [query, setQuery] = useState('');
 
-  const filteredProjects = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return PROJECTS.filter((project) => {
-      const matchesCategory =
-        selectedCategory === 'All' || project.category === selectedCategory;
-      if (!matchesCategory) return false;
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return PROJECTS.filter((p) => {
+      if (categoryFilter !== 'All' && p.category !== categoryFilter) return false;
+      if (techFilter !== 'All' && !p.tech.includes(techFilter)) return false;
       if (!q) return true;
-
-      const haystack = [
-        project.name,
-        project.category,
-        project.shortDescription,
-        project.objective,
-        ...project.verifiedFeatures,
-        ...project.confirmedTechStack,
-      ]
-        .join(' ')
-        .toLowerCase();
-
-      return haystack.includes(q);
+      return (
+        p.title.toLowerCase().includes(q) ||
+        p.description.toLowerCase().includes(q) ||
+        p.category.toLowerCase().includes(q) ||
+        p.tech.some((t) => t.toLowerCase().includes(q)) ||
+        p.features.some((f) => f.toLowerCase().includes(q))
+      );
     });
-  }, [selectedCategory, searchQuery]);
+  }, [categoryFilter, techFilter, query]);
 
-  const clearFilters = () => {
-    setSelectedCategory('All');
-    setSearchQuery('');
+  const clearAll = () => {
+    setCategoryFilter('All');
+    setTechFilter('All');
+    setQuery('');
   };
 
   return (
     <div>
-      {/* Header */}
-      <section className="bg-bg-main bg-tech-grid-light border-b border-line-light py-14 sm:py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-            <div className="space-y-3 max-w-2xl">
-              <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent-primary font-semibold flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-accent-coral" aria-hidden="true" />
-                <span>Complete Catalogue · 10 Systems</span>
-              </p>
-              <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-ink-main">
-                All ten{' '}
-                <span className="font-editorial-italic font-normal text-accent-primary">
-                  projects
-                </span>
-              </h1>
-              <p className="text-base sm:text-lg text-ink-secondary leading-relaxed">
-                Explore projects spanning AI citizen assistance, fake job risk analysis, public safety alerts, campus and clinic management, and community coordination.
-              </p>
-            </div>
-            <ButtonLink to="/showcase" variant="secondary" icon="arrow">
-              Open Interactive Showcase
-            </ButtonLink>
-          </div>
+      <PageHeaderBanner
+        kicker="Selected Work · 10 Projects"
+        titleBefore="Crafted"
+        titleItalic="projects"
+        titleAfter="catalogue"
+        subtitle="Filter across domains or confirmed technology stack, or open any card for full problem, solution, features, and links."
+        rightSlot={
+          <Link
+            to="/showcase"
+            className="inline-flex items-center gap-2 min-h-[46px] px-5 rounded-full glass-panel text-sm font-medium text-aubergine hover:border-orchid transition-colors"
+          >
+            <span>Open 3D Showcase</span>
+            <ArrowUpRight className="w-4 h-4 text-orchid" aria-hidden="true" />
+          </Link>
+        }
+      />
 
-          {/* Search & Category Filter Controls */}
-          <div className="rounded-2xl bg-surface-white border border-line-light p-4 sm:p-5 shadow-[var(--shadow-card)] space-y-4">
+      <section className="py-10 sm:py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          {/* Search + Category & Tech Stack Filters */}
+          <div className="rounded-3xl glass-panel p-5 sm:p-6 space-y-4">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-              {/* Search Box */}
               <div className="relative flex-1 max-w-md">
-                <label htmlFor="project-search-input" className="sr-only">
-                  Search projects by name, feature, or technology
+                <label htmlFor="projects-search" className="sr-only">
+                  Search projects
                 </label>
                 <Search
-                  className="w-4 h-4 text-ink-secondary absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  className="w-4 h-4 text-aubergine-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                   aria-hidden="true"
                 />
                 <input
-                  id="project-search-input"
+                  id="projects-search"
                   type="search"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search by project, feature, or stack (e.g. React, Flood)..."
-                  className="w-full min-h-[46px] pl-10 pr-10 rounded-xl border border-line-light bg-bg-main text-sm text-ink-main placeholder:text-ink-secondary focus:border-accent-primary focus:outline-none"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search projects, features, or stack..."
+                  className="w-full min-h-[44px] pl-10 pr-10 rounded-full border border-[var(--border-aubergine)] bg-canvas text-sm text-aubergine placeholder:text-aubergine-muted focus:border-orchid focus:outline-none"
                 />
-                {searchQuery && (
+                {query && (
                   <button
                     type="button"
-                    onClick={() => setSearchQuery('')}
-                    aria-label="Clear search query"
-                    className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 inline-flex items-center justify-center rounded-lg text-ink-secondary hover:text-ink-main"
+                    onClick={() => setQuery('')}
+                    aria-label="Clear search"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center text-aubergine-muted hover:text-aubergine"
                   >
                     <X className="w-4 h-4" aria-hidden="true" />
                   </button>
                 )}
               </div>
 
-              {/* Result Count & Reset */}
-              <div className="flex items-center justify-between md:justify-end gap-3 text-sm">
-                <span className="font-mono text-xs text-ink-secondary tabular-nums">
-                  Showing <strong className="text-ink-main">{filteredProjects.length}</strong> of{' '}
-                  {PROJECTS.length} projects
+              <div className="flex items-center gap-3 text-xs font-mono text-aubergine-muted">
+                <span>
+                  Showing <strong className="text-aubergine">{filtered.length}</strong> of{' '}
+                  {PROJECTS.length}
                 </span>
-                {(selectedCategory !== 'All' || searchQuery.trim() !== '') && (
+                {(categoryFilter !== 'All' || techFilter !== 'All' || query) && (
                   <button
                     type="button"
-                    onClick={clearFilters}
-                    className="min-h-[38px] px-3 rounded-full border border-line-light text-xs font-semibold text-accent-primary hover:bg-bg-main"
+                    onClick={clearAll}
+                    className="px-3 py-1.5 rounded-full border border-[var(--border-hairline)] text-orchid hover:bg-orchid-blush/40"
                   >
-                    Clear filters
+                    Reset
                   </button>
                 )}
               </div>
             </div>
 
-            {/* Category Filters (Horizontally scrollable container on small phones) */}
-            <div
-              role="group"
-              aria-label="Filter projects by category"
-              className="flex items-center gap-2 overflow-x-auto pb-1"
-            >
-              {PROJECT_CATEGORIES.map((category) => {
-                const active = selectedCategory === category;
-                const count =
-                  category === 'All'
-                    ? PROJECTS.length
-                    : PROJECTS.filter((p) => p.category === category).length;
-                return (
-                  <button
-                    key={category}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setSelectedCategory(category)}
-                    className={`shrink-0 inline-flex items-center gap-2 min-h-[44px] px-4 rounded-full text-sm font-medium border transition-colors duration-150 ${
-                      active
-                        ? 'bg-accent-primary border-accent-primary text-white shadow-sm'
-                        : 'bg-bg-main border-line-light text-ink-main hover:border-accent-primary/60'
-                    }`}
-                  >
-                    <span>{category}</span>
-                    <span
-                      className={`font-mono text-[11px] px-1.5 py-0.5 rounded-full ${
-                        active ? 'bg-white/20 text-white' : 'bg-surface-white text-ink-secondary'
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+              <div
+                role="group"
+                aria-label="Filter by category"
+                className="flex items-center gap-2 overflow-x-auto pb-1"
+              >
+                {PROJECT_CATEGORIES.map((cat) => {
+                  const active = categoryFilter === cat;
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setCategoryFilter(cat)}
+                      className={`shrink-0 min-h-[40px] px-4 rounded-full text-xs sm:text-sm font-medium border transition-colors ${
+                        active
+                          ? 'bg-orchid text-white border-orchid'
+                          : 'bg-canvas/75 border-[var(--border-hairline)] text-aubergine-muted hover:text-aubergine'
                       }`}
                     >
-                      {count}
-                    </span>
-                  </button>
-                );
-              })}
+                      {cat}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div
+                role="group"
+                aria-label="Filter by confirmed tech stack"
+                className="flex items-center gap-1.5 overflow-x-auto pb-1"
+              >
+                <span className="font-mono text-[11px] text-gold-ink uppercase mr-1 shrink-0">
+                  Tech:
+                </span>
+                {['All', ...CONFIRMED_TECH_FILTERS].map((tech) => {
+                  const active = techFilter === tech;
+                  return (
+                    <button
+                      key={tech}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setTechFilter(tech)}
+                      className={`shrink-0 min-h-[36px] px-3 rounded-full text-xs font-mono border transition-colors ${
+                        active
+                          ? 'bg-aubergine text-canvas border-aubergine'
+                          : 'bg-canvas/60 border-[var(--border-aubergine)] text-aubergine-muted hover:text-aubergine'
+                      }`}
+                    >
+                      {tech}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
-        </div>
-      </section>
 
-      {/* Grid */}
-      <section className="bg-surface-white py-14 sm:py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {filteredProjects.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 sm:gap-8">
-              {filteredProjects.map((project) => (
-                <ProjectCard key={project.slug} project={project} />
+          {/* Grid */}
+          {filtered.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
+              {filtered.map((project, idx) => (
+                <ProjectCard key={project.slug} project={project} index={idx} />
               ))}
             </div>
           ) : (
-            <EmptyState
-              title="No matching projects found"
-              description={`No projects match "${searchQuery}" in the ${selectedCategory} category. Reset filters to inspect all ten projects.`}
-              actionLabel="Reset all filters"
-              onAction={clearFilters}
-            />
+            <div className="rounded-3xl glass-panel p-10 text-center max-w-md mx-auto space-y-4">
+              <h2 className="font-serif text-2xl font-semibold text-aubergine">
+                No matching projects
+              </h2>
+              <p className="text-sm text-aubergine-muted">
+                No projects match your current filter combination. Clear filters to view all 10 projects.
+              </p>
+              <button
+                type="button"
+                onClick={clearAll}
+                className="min-h-[44px] px-5 rounded-full bg-orchid text-white text-sm font-medium hover:bg-orchid-hover"
+              >
+                Show all 10 projects
+              </button>
+            </div>
           )}
         </div>
       </section>

@@ -1,38 +1,40 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'class',
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
       colors: {
-        bg: {
-          main: 'var(--bg-main)',
-          dark: 'var(--bg-dark)',
+        canvas: 'var(--bg-canvas)',
+        elevated: 'var(--bg-elevated)',
+        glass: 'var(--bg-glass)',
+        aubergine: {
+          DEFAULT: 'var(--text-primary)',
+          muted: 'var(--text-secondary)',
         },
-        surface: {
-          white: 'var(--surface-white)',
-          dark: 'var(--surface-dark)',
-        },
-        accent: {
-          primary: 'var(--accent-primary)',
+        orchid: {
+          DEFAULT: 'var(--accent-primary)',
           hover: 'var(--accent-primary-hover)',
-          secondary: 'var(--accent-secondary)',
-          coral: 'var(--accent-coral)',
+          soft: 'var(--accent-rose-soft)',
+          blush: 'var(--bg-mesh-blush)',
         },
-        ink: {
-          main: 'var(--text-main)',
-          secondary: 'var(--text-secondary)',
-          light: 'var(--text-on-dark)',
-          mutedDark: 'var(--text-muted-on-dark)',
+        lavender: {
+          DEFAULT: 'var(--accent-secondary)',
+          mist: 'var(--bg-mesh-lavender)',
         },
-        line: {
-          light: 'var(--border-light)',
-          dark: 'var(--border-dark)',
+        peach: {
+          glow: 'var(--accent-peach)',
+          mist: 'var(--bg-mesh-peach)',
+        },
+        gold: {
+          DEFAULT: 'var(--accent-gold)',
+          ink: 'var(--accent-gold-ink)',
         },
       },
       fontFamily: {
-        display: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
-        sans: ['"Manrope"', 'system-ui', 'sans-serif'],
-        serif: ['"Fraunces"', 'Georgia', 'serif'],
+        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+        script: ['"Allura"', 'cursive'],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
       },
     },

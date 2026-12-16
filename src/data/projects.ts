@@ -1,40 +1,231 @@
-export type ProjectCategory = 'AI' | 'Public Safety' | 'Management' | 'Community';
+/**
+ * ============================================================================
+ * CENTRALIZED PROJECT DATA (projects.ts)
+ * ============================================================================
+ * Edit or add projects here. Keep `links.github` and `links.live` empty ("")
+ * when no verified URL exists yet; the UI displays honest placeholders.
+ * Image paths point to 1600x1000 covers and 800x500 thumbnails in /public/projects/.
+ * ============================================================================
+ */
 
-export interface ProposedLayer {
-  layer: string;
-  responsibility: string;
-}
+export type ProjectCategory = 'AI' | 'Public Safety' | 'Management' | 'Community';
 
 export interface ProjectItem {
   slug: string;
   index: number;
-  name: string;
+  title: string;
+  description: string;
   category: ProjectCategory;
-  shortDescription: string;
   featured: boolean;
-  hasDetailedDocumentation: boolean;
+  tech: string[];
+  links: {
+    github: string;
+    live: string;
+  };
+  coverImage: string;
+  thumbImage: string;
   problem: string;
-  objective: string;
-  verifiedFeatures: string[];
-  confirmedTechStack: string[];
+  solution: string;
+  role: string;
+  features: string[];
   referenceId?: string;
-  liveDemoUrl?: string;
-  repoUrl?: string;
-  screenshotUrl?: string;
-  userJourney?: string[];
-  proposedArchitecture: ProposedLayer[];
-  coverMotif:
-    | 'civic-routing'
-    | 'risk-scoring'
-    | 'flood-telemetry'
-    | 'org-schema'
-    | 'campus-grid'
-    | 'dispatch-route'
-    | 'infra-nodes'
-    | 'clinic-schedule'
-    | 'food-network'
-    | 'india-corridors';
 }
+
+export const PROJECTS: ProjectItem[] = [
+  {
+    slug: 'janaseva-360',
+    index: 1,
+    title: 'JanaSeva 360',
+    description: 'AI-powered citizen–government assistance platform.',
+    category: 'AI',
+    featured: true,
+    tech: [],
+    links: { github: '', live: '' },
+    coverImage: '/projects/janaseva-360-cover.webp',
+    thumbImage: '/projects/janaseva-360-thumb.webp',
+    problem:
+      'Citizens frequently struggle to discover eligible public schemes, track government deadlines, and route unresolved civic complaints transparently.',
+    solution:
+      'Brings together AI-powered citizen guidance, scheme discovery, automatic complaint escalation, community verification, deadline alerts, and citizen feedback in one platform.',
+    role: 'Student Developer & System Designer',
+    features: [
+      'AI citizen assistant',
+      'Government scheme finder',
+      'Automatic complaint escalation',
+      'Community issue verification',
+      'Citizen satisfaction and feedback',
+      'Government deadline alerts',
+    ],
+  },
+  {
+    slug: 'fakeguard-ai',
+    index: 2,
+    title: 'FakeGuard AI',
+    description: 'AI-based fake job detection system.',
+    category: 'AI',
+    featured: true,
+    tech: ['React', 'Next.js', 'MongoDB', 'SQL'],
+    links: { github: '', live: '' },
+    coverImage: '/projects/fakeguard-ai-cover.webp',
+    thumbImage: '/projects/fakeguard-ai-thumb.webp',
+    problem:
+      'Job applicants—especially students and fresh graduates—encounter deceptive job postings that require clear risk screening before sharing personal details.',
+    solution:
+      'Analyzes job descriptions systematically, identifies fraudulent indicators, computes a 0–100 risk score, and surfaces transparent risk explanations.',
+    role: 'Full-Stack & Risk Logic Developer',
+    features: [
+      'Job description analysis',
+      'Fake job detection',
+      'Risk score ranging from 0 to 100',
+      'Risk explanation',
+    ],
+    referenceId: 'ai-fake-job-detector-project-x1c2',
+  },
+  {
+    slug: 'smart-flood-risk-watch',
+    index: 3,
+    title: 'Smart Flood Risk Watch',
+    description: 'Flood monitoring and risk alert system.',
+    category: 'Public Safety',
+    featured: true,
+    tech: [],
+    links: { github: '', live: '' },
+    coverImage: '/projects/smart-flood-risk-watch-cover.webp',
+    thumbImage: '/projects/smart-flood-risk-watch-thumb.webp',
+    problem:
+      'Communities in flood-prone zones benefit from timely risk visibility and structured warning alerts before water levels escalate.',
+    solution:
+      'Delivers focused flood risk monitoring, visual risk summaries, and timely alert notifications for public preparedness.',
+    role: 'Student Developer & System Designer',
+    features: ['Flood risk monitoring', 'Risk visualization', 'Alert notifications'],
+  },
+  {
+    slug: 'hr-employee-management-system',
+    index: 4,
+    title: 'HR Employee Management System',
+    description: 'Employee data and workforce management system.',
+    category: 'Management',
+    featured: false,
+    tech: [],
+    links: { github: '', live: '' },
+    coverImage: '/projects/hr-employee-management-system-cover.webp',
+    thumbImage: '/projects/hr-employee-management-system-thumb.webp',
+    problem:
+      'Organizations need structured, consistent employee records and workforce workflows instead of fragmented manual spreadsheets.',
+    solution:
+      'Centralizes employee profiles and workforce administration into an organized management workflow.',
+    role: 'Student Developer',
+    features: [],
+  },
+  {
+    slug: 'campuspulse',
+    index: 5,
+    title: 'CampusPulse',
+    description: 'Smart campus management platform.',
+    category: 'Management',
+    featured: false,
+    tech: [],
+    links: { github: '', live: '' },
+    coverImage: '/projects/campuspulse-cover.webp',
+    thumbImage: '/projects/campuspulse-thumb.webp',
+    problem:
+      'Academic campuses coordinate notices, student schedules, and operational workflows that benefit from unified digital coordination.',
+    solution:
+      'Consolidates campus coordination workflows into a clean, smart campus management platform.',
+    role: 'Student Developer',
+    features: [],
+  },
+  {
+    slug: 'smart-ambulance-dispatch',
+    index: 6,
+    title: 'Smart Ambulance Dispatch',
+    description: 'Intelligent emergency ambulance coordination system.',
+    category: 'Public Safety',
+    featured: false,
+    tech: [],
+    links: { github: '', live: '' },
+    coverImage: '/projects/smart-ambulance-dispatch-cover.webp',
+    thumbImage: '/projects/smart-ambulance-dispatch-thumb.webp',
+    problem:
+      'Emergency medical response slows down when vehicle coordination and dispatch tracking rely on disconnected communication.',
+    solution:
+      'Supports intelligent emergency ambulance coordination and response tracking.',
+    role: 'Student Developer',
+    features: [],
+  },
+  {
+    slug: 'public-infrastructure-monitor',
+    index: 7,
+    title: 'Public Infrastructure Monitor',
+    description: 'Public infrastructure issue monitoring system.',
+    category: 'Public Safety',
+    featured: false,
+    tech: [],
+    links: { github: '', live: '' },
+    coverImage: '/projects/public-infrastructure-monitor-cover.webp',
+    thumbImage: '/projects/public-infrastructure-monitor-thumb.webp',
+    problem:
+      'Public roads, lighting, and civic facilities degrade faster when reported defects lack clear status tracking.',
+    solution:
+      'Enables structured reporting and status monitoring for public infrastructure issues.',
+    role: 'Student Developer',
+    features: [],
+  },
+  {
+    slug: 'clinic-appointment-desk',
+    index: 8,
+    title: 'Clinic Appointment Desk',
+    description: 'Online clinic appointment management system.',
+    category: 'Management',
+    featured: false,
+    tech: [],
+    links: { github: '', live: '' },
+    coverImage: '/projects/clinic-appointment-desk-cover.webp',
+    thumbImage: '/projects/clinic-appointment-desk-thumb.webp',
+    problem:
+      'Manual clinic scheduling introduces overlapping bookings and unpredictable waiting times for patients and clinic staff.',
+    solution:
+      'Organizes online clinic appointment scheduling and patient queue desk workflows.',
+    role: 'Student Developer',
+    features: [],
+  },
+  {
+    slug: 'community-food-connect',
+    index: 9,
+    title: 'Community Food Connect',
+    description: 'Community-based food sharing platform.',
+    category: 'Community',
+    featured: false,
+    tech: [],
+    links: { github: '', live: '' },
+    coverImage: '/projects/community-food-connect-cover.webp',
+    thumbImage: '/projects/community-food-connect-thumb.webp',
+    problem:
+      'Surplus edible food often goes unused while nearby communities lack a structured coordination channel to share it promptly.',
+    solution:
+      'Connects food contributors and local communities through a community-based food sharing platform.',
+    role: 'Student Developer',
+    features: [],
+  },
+  {
+    slug: 'trip-assist-india',
+    index: 10,
+    title: 'Trip Assist India',
+    description: 'Travel assistance project for India.',
+    category: 'Community',
+    featured: false,
+    tech: [],
+    links: { github: '', live: '' },
+    coverImage: '/projects/trip-assist-india-cover.webp',
+    thumbImage: '/projects/trip-assist-india-thumb.webp',
+    problem:
+      'Navigating varied destinations and regional routes across India is smoother with organized travel assistance in one place.',
+    solution:
+      'Provides structured travel guidance and assistance tailored for journeys across India.',
+    role: 'Student Developer',
+    features: [],
+  },
+];
 
 export const PROJECT_CATEGORIES: Array<'All' | ProjectCategory> = [
   'All',
@@ -44,330 +235,11 @@ export const PROJECT_CATEGORIES: Array<'All' | ProjectCategory> = [
   'Community',
 ];
 
-export const PROJECTS: ProjectItem[] = [
-  {
-    slug: 'janaseva-360',
-    index: 1,
-    name: 'JanaSeva 360',
-    category: 'AI',
-    shortDescription: 'AI-powered citizen–government assistance platform.',
-    featured: true,
-    hasDetailedDocumentation: true,
-    problem:
-      'Navigating public schemes, grievance escalation paths, and government deadlines often creates friction for citizens seeking timely public services.',
-    objective:
-      'Unify scheme discovery, AI-assisted citizen guidance, automatic complaint escalation, and community verification into a transparent civic assistance platform.',
-    verifiedFeatures: [
-      'AI citizen assistant',
-      'Government scheme finder',
-      'Automatic complaint escalation',
-      'Community issue verification',
-      'Citizen satisfaction and feedback',
-      'Government deadline alerts',
-    ],
-    confirmedTechStack: [],
-    userJourney: [
-      'Citizen queries the AI citizen assistant or searches eligible government schemes.',
-      'Complaint or local issue is submitted with deadline tracking and community verification.',
-      'Unresolved issues trigger automatic complaint escalation across service tiers.',
-      'Citizen satisfaction and feedback loops close the service record with deadline alerts.',
-    ],
-    proposedArchitecture: [
-      {
-        layer: 'Client Interface',
-        responsibility: 'Accessible civic portal for scheme queries, grievance submission, and status tracking.',
-      },
-      {
-        layer: 'API & Routing Layer',
-        responsibility: 'REST endpoints handling citizen queries, deadline alert schedules, and escalation triggers.',
-      },
-      {
-        layer: 'AI Assistance Module',
-        responsibility: 'Natural-language scheme matching and civic request classification.',
-      },
-      {
-        layer: 'Civic Data Store',
-        responsibility: 'Structured persistence for complaints, verification records, scheme rules, and feedback.',
-      },
-    ],
-    coverMotif: 'civic-routing',
-  },
-  {
-    slug: 'fakeguard-ai',
-    index: 2,
-    name: 'FakeGuard AI',
-    category: 'AI',
-    shortDescription: 'AI-based fake job detection system.',
-    featured: true,
-    hasDetailedDocumentation: true,
-    problem:
-      'Job seekers—especially students and early-career applicants—frequently encounter deceptive job listings that mimic legitimate hiring posts.',
-    objective:
-      'Analyze job descriptions automatically, detect fraudulent posting indicators, score risk clearly from 0 to 100, and explain the rationale behind each assessment.',
-    verifiedFeatures: [
-      'Job description analysis',
-      'Fake job detection',
-      'Risk score ranging from 0 to 100',
-      'Risk explanation',
-    ],
-    confirmedTechStack: ['React', 'Next.js', 'MongoDB', 'SQL'],
-    referenceId: 'ai-fake-job-detector-project-x1c2',
-    userJourney: [
-      'Applicant enters or pastes a job description for evaluation.',
-      'Backend analysis pipeline evaluates suspicious patterns and listing metadata.',
-      'System computes a normalized risk score from 0 to 100.',
-      'Clear risk explanation breaks down specific warning factors for the user.',
-    ],
-    proposedArchitecture: [
-      {
-        layer: 'Frontend (React / Next.js)',
-        responsibility: 'Interactive job description submission and 0–100 risk breakdown presentation.',
-      },
-      {
-        layer: 'Detection & Scoring Engine',
-        responsibility: 'Evaluates job description signals to compute risk score and explanatory reasons.',
-      },
-      {
-        layer: 'Hybrid Persistence (MongoDB & SQL)',
-        responsibility: 'Document storage for unstructured job text alongside relational audit and scoring records.',
-      },
-    ],
-    coverMotif: 'risk-scoring',
-  },
-  {
-    slug: 'smart-flood-risk-watch',
-    index: 3,
-    name: 'Smart Flood Risk Watch',
-    category: 'Public Safety',
-    shortDescription: 'Flood monitoring and risk alert system.',
-    featured: true,
-    hasDetailedDocumentation: true,
-    problem:
-      'Regions vulnerable to sudden water-level spikes need clear risk visibility and timely alerts so communities can respond early.',
-    objective:
-      'Provide focused flood risk monitoring, clear spatial/status risk visualization, and prompt alert notifications.',
-    verifiedFeatures: [
-      'Flood risk monitoring',
-      'Risk visualization',
-      'Alert notifications',
-    ],
-    confirmedTechStack: [],
-    userJourney: [
-      'Monitoring view tracks incoming flood risk indicators across zones.',
-      'Risk visualization translates changing status into clear severity levels.',
-      'Threshold crossings trigger timely alert notifications.',
-    ],
-    proposedArchitecture: [
-      {
-        layer: 'Ingestion & Telemetry API',
-        responsibility: 'Receives periodic water-level and risk signals for regional monitoring.',
-      },
-      {
-        layer: 'Threshold Alert Service',
-        responsibility: 'Evaluates risk thresholds and dispatches alert notifications.',
-      },
-      {
-        layer: 'Visualization Dashboard',
-        responsibility: 'Displays current risk tiers and monitoring status clearly.',
-      },
-    ],
-    coverMotif: 'flood-telemetry',
-  },
-  {
-    slug: 'hr-employee-management-system',
-    index: 4,
-    name: 'HR Employee Management System',
-    category: 'Management',
-    shortDescription: 'Employee data and workforce management system.',
-    featured: false,
-    hasDetailedDocumentation: false,
-    problem:
-      'Growing teams require a structured, reliable system to store employee records and manage core workforce administration without manual inconsistency.',
-    objective:
-      'Centralize employee data and workforce management operations within an organized management platform.',
-    verifiedFeatures: [],
-    confirmedTechStack: [],
-    proposedArchitecture: [
-      {
-        layer: 'Relational Data Model',
-        responsibility: 'Normalized employee profiles, role records, and department mappings.',
-      },
-      {
-        layer: 'Workforce API Layer',
-        responsibility: 'Structured CRUD operations with validation and access-scoped queries.',
-      },
-    ],
-    coverMotif: 'org-schema',
-  },
-  {
-    slug: 'campuspulse',
-    index: 5,
-    name: 'CampusPulse',
-    category: 'Management',
-    shortDescription: 'Smart campus management platform.',
-    featured: false,
-    hasDetailedDocumentation: false,
-    problem:
-      'Educational campuses juggle academic notices, coordination tasks, and institutional workflows across disconnected channels.',
-    objective:
-      'Bring smart campus management workflows together inside a unified digital platform.',
-    verifiedFeatures: [],
-    confirmedTechStack: [],
-    proposedArchitecture: [
-      {
-        layer: 'Campus Core Services',
-        responsibility: 'Structured endpoints coordinating institutional modules and campus announcements.',
-      },
-      {
-        layer: 'Persistence Tier',
-        responsibility: 'Reliable relational storage for campus records and administrative states.',
-      },
-    ],
-    coverMotif: 'campus-grid',
-  },
-  {
-    slug: 'smart-ambulance-dispatch',
-    index: 6,
-    name: 'Smart Ambulance Dispatch',
-    category: 'Public Safety',
-    shortDescription: 'Intelligent emergency ambulance coordination system.',
-    featured: false,
-    hasDetailedDocumentation: false,
-    problem:
-      'Time-critical medical emergencies suffer when emergency vehicle dispatch lacks rapid, coordinated status tracking.',
-    objective:
-      'Coordinate emergency ambulance assignment and response workflows more intelligently.',
-    verifiedFeatures: [],
-    confirmedTechStack: [],
-    proposedArchitecture: [
-      {
-        layer: 'Dispatch Coordination Engine',
-        responsibility: 'Matches incoming emergency incidents with available ambulance units.',
-      },
-      {
-        layer: 'Incident State Store',
-        responsibility: 'Tracks active emergency status transitions reliably.',
-      },
-    ],
-    coverMotif: 'dispatch-route',
-  },
-  {
-    slug: 'public-infrastructure-monitor',
-    index: 7,
-    name: 'Public Infrastructure Monitor',
-    category: 'Public Safety',
-    shortDescription: 'Public infrastructure issue monitoring system.',
-    featured: false,
-    hasDetailedDocumentation: false,
-    problem:
-      'Public utilities, roads, and civic assets deteriorate faster when maintenance issues lack organized reporting and status tracking.',
-    objective:
-      'Monitor reported public infrastructure issues systematically so status visibility remains clear.',
-    verifiedFeatures: [],
-    confirmedTechStack: [],
-    proposedArchitecture: [
-      {
-        layer: 'Issue Tracking Service',
-        responsibility: 'Logs civic infrastructure reports with category and resolution states.',
-      },
-      {
-        layer: 'Monitoring View',
-        responsibility: 'Aggregates open and resolved civic maintenance items.',
-      },
-    ],
-    coverMotif: 'infra-nodes',
-  },
-  {
-    slug: 'clinic-appointment-desk',
-    index: 8,
-    name: 'Clinic Appointment Desk',
-    category: 'Management',
-    shortDescription: 'Online clinic appointment management system.',
-    featured: false,
-    hasDetailedDocumentation: false,
-    problem:
-      'Walk-in and phone-only clinic booking frequently leads to scheduling overlaps and unpredictable patient wait times.',
-    objective:
-      'Streamline online clinic appointment scheduling and desk coordination for clinics and patients.',
-    verifiedFeatures: [],
-    confirmedTechStack: [],
-    proposedArchitecture: [
-      {
-        layer: 'Scheduling Logic',
-        responsibility: 'Manages appointment slot availability and conflict-free reservations.',
-      },
-      {
-        layer: 'Patient & Visit Store',
-        responsibility: 'Maintains organized booking records and appointment status.',
-      },
-    ],
-    coverMotif: 'clinic-schedule',
-  },
-  {
-    slug: 'community-food-connect',
-    index: 9,
-    name: 'Community Food Connect',
-    category: 'Community',
-    shortDescription: 'Community-based food sharing platform.',
-    featured: false,
-    hasDetailedDocumentation: false,
-    problem:
-      'Edible surplus food often goes unused because donors lack an accessible channel to reach nearby community recipients promptly.',
-    objective:
-      'Facilitate community-based food sharing through an organized coordination platform.',
-    verifiedFeatures: [],
-    confirmedTechStack: [],
-    proposedArchitecture: [
-      {
-        layer: 'Matching & Listing API',
-        responsibility: 'Coordinates available food listings with nearby community requests.',
-      },
-      {
-        layer: 'Community Persistence',
-        responsibility: 'Tracks active availability and completed handoffs cleanly.',
-      },
-    ],
-    coverMotif: 'food-network',
-  },
-  {
-    slug: 'trip-assist-india',
-    index: 10,
-    name: 'Trip Assist India',
-    category: 'Community',
-    shortDescription: 'Travel assistance project for India.',
-    featured: false,
-    hasDetailedDocumentation: false,
-    problem:
-      'Planning and navigating regional journeys across India involves scattered travel details that benefit from unified assistance.',
-    objective:
-      'Offer practical travel assistance tailored to travelers exploring destinations across India.',
-    verifiedFeatures: [],
-    confirmedTechStack: [],
-    proposedArchitecture: [
-      {
-        layer: 'Travel Data Services',
-        responsibility: 'Serves destination and itinerary assistance endpoints cleanly.',
-      },
-      {
-        layer: 'Structured Guide Repository',
-        responsibility: 'Stores regional travel information and route summaries.',
-      },
-    ],
-    coverMotif: 'india-corridors',
-  },
-];
+export const CONFIRMED_TECH_FILTERS = Array.from(
+  new Set(PROJECTS.flatMap((p) => p.tech)),
+);
 
 export function getProjectBySlug(slug: string | undefined): ProjectItem | undefined {
   if (!slug) return undefined;
   return PROJECTS.find((p) => p.slug === slug);
-}
-
-export function getRelatedProjects(current: ProjectItem, count = 3): ProjectItem[] {
-  const sameCategory = PROJECTS.filter(
-    (p) => p.slug !== current.slug && p.category === current.category,
-  );
-  const others = PROJECTS.filter(
-    (p) => p.slug !== current.slug && p.category !== current.category,
-  );
-  return [...sameCategory, ...others].slice(0, count);
 }

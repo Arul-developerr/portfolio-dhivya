@@ -2,357 +2,353 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-import {
-  AlertCircle,
-  ArrowUpRight,
-  CheckCircle2,
-  Copy,
-  Github,
-  Linkedin,
-  Mail,
-  MapPin,
-  Send,
-} from 'lucide-react';
-import { PROFILE } from '../data/profile';
-import { useDocumentMeta } from '../hooks/useDocumentMeta';
-import { ButtonLink } from '../components/ui/ButtonLink';
-import { ToastBanner } from '../components/ui/ToastBanner';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Check, Copy, Github, Linkedin, Mail, MapPin, Send } from 'lucide-react';
+import { PORTFOLIO_DATA } from '../data/portfolioData';
+import { useDeviceCapabilities } from '../hooks/useDeviceCapabilities';
+import { usePageSeo } from '../hooks/usePageSeo';
+import { MagneticButton } from '../components/MagneticButton';
 
-const contactSchema = z.object({
-  name: z.string().trim().min(2, 'Please enter your name (at least 2 characters).'),
+const formSchema = z.object({
+  name: z.string().trim().min(2, 'Please enter your name.'),
   email: z.string().trim().email('Please enter a valid email address.'),
-  subject: z.string().trim().min(3, 'Please specify a topic or opportunity.'),
-  message: z.string().trim().min(10, 'Please share a brief message (at least 10 characters).'),
+  topic: z.string().trim().min(3, 'Please specify an opportunity or topic.'),
+  message: z.string().trim().min(10, 'Please share a brief message (10+ characters).'),
 });
 
-type ContactFormData = z.infer<typeof contactSchema>;
+type ContactValues = z.infer<typeof formSchema>;
+
+interface Petal {
+  id: number;
+  dx: number;
+  dy: number;
+  rot: number;
+  color: string;
+}
 
 export function ContactPage() {
-  useDocumentMeta({
-    title: `Contact — ${PROFILE.fullName}`,
-    description: `Connect with ${PROFILE.fullName} in ${PROFILE.location} for backend engineering internships, software collaborations, and technical conversations.`,
+  usePageSeo({
+    title: `Contact — ${PORTFOLIO_DATA.owner.name}`,
+    description: `Contact ${PORTFOLIO_DATA.owner.name} in ${PORTFOLIO_DATA.owner.location} for backend engineering internships and collaborations.`,
   });
 
-  const [toastMsg, setToastMsg] = useState<string | null>(null);
-  const [submitState, setSubmitState] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
-  const [submitError, setSubmitError] = useState<string>('');
+  const { prefersReducedMotion } = useDeviceCapabilities();
+  const [petals, setPetals] = useState<Petal[]>([]);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
-  const hasEndpoint = Boolean(PROFILE.contactEndpoint);
+  const hasEndpoint = Boolean(PORTFOLIO_DATA.contact.formEndpoint);
 
   const {
     register,
     handleSubmit,
-    reset,
     getValues,
+    reset,
     formState: { errors },
-  } = useForm<ContactFormData>({
-    resolver: zodResolver(contactSchema),
-    defaultValues: {
-      name: '',
-      email: '',
-      subject: '',
-      message: '',
-    },
+  } = useForm<ContactValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: { name: '', email: '', topic: '', message: '' },
   });
 
-  const notify = (msg: string) => {
-    setToastMsg(msg);
-    window.setTimeout(() => setToastMsg(null), 2800);
+  const triggerPetalBurst = () => {
+    if (prefersReducedMotion) return;
+    const colors = ['#C2417F', '#B8A1E8', '#D4A95A', '#FFC9B5'];
+    const burst: Petal[] = Array.from({ length: 18 }, (_, i) => {
+      const angle = (i / 18) * Math.PI * 2;
+      const dist = 80 + (i % 4) * 35;
+      return {
+        id: Date.now() + i,
+        dx: Math.cos(angle) * dist,
+        dy: Math.sin(angle) * dist - 40,
+        rot: (i * 45) % 360,
+        color: colors[i % colors.length],
+      };
+    });
+    setPetals(burst);
+    window.setTimeout(() => setPetals([]), 1200);
   };
 
-  const onSubmit = async (data: ContactFormData) => {
-    if (!PROFILE.contactEndpoint) return;
-    setSubmitState('loading');
-    setSubmitError('');
-
+  const onSubmit = async (values: ContactValues) => {
+    if (!hasEndpoint) return;
+    setSubmitting(true);
+    setStatusMessage(null);
     try {
-      const res = await fetch(PROFILE.contactEndpoint, {
+      const res = await fetch(PORTFOLIO_DATA.contact.formEndpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(data),
+        body: JSON.stringify(values),
       });
-
-      if (!res.ok) {
-        throw new Error(`Submission returned status ${res.status}`);
-      }
-
-      setSubmitState('success');
+      if (!res.ok) throw new Error('Submission failed');
+      triggerPetalBurst();
+      setStatusMessage('Thank you! Your inquiry has been delivered.');
       reset();
-      notify('Your inquiry was sent successfully.');
     } catch {
-      setSubmitState('error');
-      setSubmitError(
-        'Could not deliver message to the configured endpoint. Please verify endpoint availability or copy your message below.',
+      setStatusMessage(
+        'Could not deliver to the configured endpoint. Try copying your formatted inquiry below.',
       );
+    } finally {
+      setSubmitting(false);
     }
   };
 
-  const copyInquiryTemplate = async () => {
+  const handleCopyDraft = async () => {
     const vals = getValues();
-    const formatted = [
-      `To: ${PROFILE.fullName}`,
-      vals.subject ? `Subject: ${vals.subject}` : 'Subject: Backend Internship / Collaboration Inquiry',
+    const draft = [
+      `To: ${PORTFOLIO_DATA.owner.name}`,
+      vals.topic ? `Topic: ${vals.topic}` : 'Topic: Backend Internship / Collaboration',
       vals.name ? `From: ${vals.name}${vals.email ? ` (${vals.email})` : ''}` : '',
       '',
       vals.message ||
-        'Hello Dhivyadharshini, I reviewed your backend developer portfolio and would like to connect regarding an opportunity.',
+        'Hello Dhivyadharshini, I reviewed your portfolio and would like to connect.',
     ]
       .filter(Boolean)
       .join('\n');
 
     try {
-      await navigator.clipboard.writeText(formatted);
-      notify('Formatted inquiry note copied to clipboard.');
+      await navigator.clipboard.writeText(draft);
+      triggerPetalBurst();
+      setStatusMessage('Formatted inquiry draft copied to clipboard.');
     } catch {
-      notify('Could not access clipboard — please copy your draft manually.');
+      setStatusMessage('Clipboard unavailable — please copy your text manually.');
     }
   };
 
-  const socialIcon = (id: 'github' | 'linkedin' | 'email') => {
-    if (id === 'github') return Github;
-    if (id === 'linkedin') return Linkedin;
-    return Mail;
-  };
+  const socialItems = [
+    {
+      id: 'email',
+      label: 'Email',
+      href: PORTFOLIO_DATA.contact.email ? `mailto:${PORTFOLIO_DATA.contact.email}` : '',
+      icon: Mail,
+    },
+    { id: 'linkedin', label: 'LinkedIn', href: PORTFOLIO_DATA.contact.linkedin, icon: Linkedin },
+    { id: 'github', label: 'GitHub', href: PORTFOLIO_DATA.contact.github, icon: Github },
+  ];
 
   return (
-    <div>
-      {/* Header */}
-      <section className="bg-bg-main bg-tech-grid-light border-b border-line-light py-14 sm:py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          <div className="lg:col-span-6 space-y-5">
-            <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent-primary font-semibold flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-accent-coral" aria-hidden="true" />
-              <span>Contact &amp; Opportunities</span>
-            </p>
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-ink-main">
-              Let’s build something{' '}
-              <span className="font-editorial-italic font-normal text-accent-primary">
-                meaningful.
-              </span>
-            </h1>
-            <p className="text-base sm:text-lg text-ink-secondary max-w-[54ch] leading-relaxed">
-              Open to backend engineering internships, software project collaborations, and technical discussions focused on Java, SQL, REST APIs, and intelligent applications.
+    <section className="pt-28 pb-20 sm:pt-32 sm:pb-28 relative overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          {/* Left Heading & Channels */}
+          <div className="lg:col-span-6 space-y-6">
+            <p className="font-mono text-xs uppercase tracking-[0.18em] text-gold-ink font-medium flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-orchid" aria-hidden="true" />
+              <span>Contact &amp; Collaborations</span>
             </p>
 
-            <div className="rounded-2xl border border-line-light bg-surface-white p-5 space-y-4 shadow-[var(--shadow-card)]">
-              <div className="flex items-center gap-3">
-                <MapPin className="w-5 h-5 text-accent-primary shrink-0" aria-hidden="true" />
-                <div>
-                  <p className="text-sm font-semibold text-ink-main">{PROFILE.location}</p>
-                  <p className="text-xs text-ink-secondary">
-                    {PROFILE.education.degree} · {PROFILE.education.institution} (Class of{' '}
-                    {PROFILE.education.expectedGraduation})
-                  </p>
-                </div>
-              </div>
-              <div className="pt-2 border-t border-line-light flex flex-wrap gap-3">
-                <ButtonLink to="/resume" variant="primary" icon="resume">
-                  View Printable Résumé
-                </ButtonLink>
-              </div>
+            <h1 className="font-serif text-5xl sm:text-6xl lg:text-7xl font-semibold leading-[1.02] animated-editorial-gradient">
+              {PORTFOLIO_DATA.contact.heading}
+            </h1>
+
+            <p className="text-base sm:text-lg text-aubergine-muted max-w-[48ch] leading-relaxed">
+              {PORTFOLIO_DATA.contact.subheading}
+            </p>
+
+            <div className="inline-flex items-center gap-2 text-sm text-aubergine font-medium">
+              <MapPin className="w-4 h-4 text-orchid" aria-hidden="true" />
+              <span>{PORTFOLIO_DATA.owner.location}</span>
             </div>
 
-            {/* Configurable Professional Links */}
-            <div className="space-y-3 pt-2">
-              <h2 className="font-mono text-xs uppercase tracking-[0.16em] text-ink-secondary font-semibold">
+            <div className="pt-2 space-y-3">
+              <p className="font-mono text-xs uppercase tracking-[0.14em] text-aubergine-muted">
                 Professional Channels
-              </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {PROFILE.socialLinks.map((link) => {
-                  const Icon = socialIcon(link.id);
-                  if (link.url) {
+              </p>
+              <div className="flex flex-wrap gap-3">
+                {socialItems.map((item) => {
+                  const Icon = item.icon;
+                  if (item.href) {
                     return (
-                      <a
-                        key={link.id}
-                        href={link.url}
-                        target={link.id === 'email' ? undefined : '_blank'}
-                        rel={link.id === 'email' ? undefined : 'noopener noreferrer'}
-                        className="min-h-[68px] rounded-2xl border border-line-light bg-surface-white p-4 flex items-center justify-between gap-2 hover:border-accent-primary transition-colors"
+                      <MagneticButton
+                        key={item.id}
+                        href={item.href}
+                        target={item.id === 'email' ? undefined : '_blank'}
+                        rel={item.id === 'email' ? undefined : 'noopener noreferrer'}
+                        ariaLabel={item.label}
+                        className="inline-flex items-center gap-2.5 min-h-[48px] px-5 rounded-full glass-panel text-sm font-medium text-aubergine hover:border-orchid transition-colors"
                       >
-                        <div className="flex items-center gap-2.5">
-                          <Icon className="w-4 h-4 text-accent-primary" aria-hidden="true" />
-                          <span className="font-semibold text-sm text-ink-main">
-                            {link.label}
-                          </span>
-                        </div>
-                        <ArrowUpRight className="w-4 h-4 text-accent-primary" aria-hidden="true" />
-                      </a>
+                        <Icon className="w-4 h-4 text-orchid" aria-hidden="true" />
+                        <span>{item.label}</span>
+                      </MagneticButton>
                     );
                   }
 
                   return (
-                    <button
-                      key={link.id}
-                      type="button"
+                    <MagneticButton
+                      key={item.id}
                       onClick={() =>
-                        notify(
-                          `${link.label} destination is not yet published and can be configured in src/data/profile.ts.`,
+                        setStatusMessage(
+                          `${item.label} placeholder — configure in src/data/portfolioData.ts.`,
                         )
                       }
-                      className="min-h-[68px] rounded-2xl border border-dashed border-line-light bg-surface-white/70 p-4 text-left flex flex-col justify-between gap-1 hover:border-ink-secondary transition-colors"
+                      className="inline-flex items-center gap-2.5 min-h-[48px] px-5 rounded-full border border-dashed border-[var(--border-hairline)] text-xs font-mono text-aubergine-muted hover:text-aubergine transition-colors"
                     >
-                      <div className="flex items-center justify-between w-full">
-                        <span className="inline-flex items-center gap-2 font-semibold text-sm text-ink-main">
-                          <Icon className="w-4 h-4 text-ink-secondary" aria-hidden="true" />
-                          {link.label}
-                        </span>
-                      </div>
-                      <span className="font-mono text-[11px] text-ink-secondary">
-                        Coming soon
-                      </span>
-                    </button>
+                      <Icon className="w-4 h-4 text-gold-ink" aria-hidden="true" />
+                      <span>{item.label} [Placeholder]</span>
+                    </MagneticButton>
                   );
                 })}
               </div>
             </div>
           </div>
 
-          {/* Right: Validated Contact Form (Active only when endpoint is configured) */}
-          <div className="lg:col-span-6">
-            <div className="rounded-3xl border border-line-light bg-surface-white p-6 sm:p-8 shadow-[var(--shadow-card)] space-y-6">
-              <div className="space-y-1.5 pb-4 border-b border-line-light">
-                <div className="flex items-center justify-between gap-2">
-                  <h2 className="font-display text-2xl font-bold text-ink-main">
-                    Send an Inquiry
-                  </h2>
-                  <span
-                    className={`font-mono text-[11px] px-2.5 py-1 rounded-full border ${
-                      hasEndpoint
-                        ? 'bg-bg-main text-accent-primary border-accent-primary/40'
-                        : 'bg-bg-main text-ink-secondary border-line-light'
-                    }`}
-                  >
-                    {hasEndpoint ? 'Endpoint Active' : 'Endpoint Pending'}
-                  </span>
-                </div>
-                <p className="text-sm text-ink-secondary">
-                  {hasEndpoint
-                    ? 'Submit your message directly using the form below.'
-                    : 'No public email or server submission endpoint is configured yet. Messages are never simulated—validate or copy your formatted draft below.'}
-                </p>
+          {/* Right Form + Petal Burst */}
+          <div className="lg:col-span-6 relative">
+            <div className="rounded-[2rem] glass-panel p-6 sm:p-8 space-y-6 relative overflow-hidden">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 flex items-center justify-center z-20 overflow-hidden"
+              >
+                <AnimatePresence>
+                  {petals.map((petal) => (
+                    <motion.svg
+                      key={petal.id}
+                      width="16"
+                      height="16"
+                      viewBox="0 0 16 16"
+                      initial={{ x: 0, y: 0, scale: 0.4, opacity: 1, rotate: 0 }}
+                      animate={{
+                        x: petal.dx,
+                        y: petal.dy,
+                        scale: 1,
+                        opacity: 0,
+                        rotate: petal.rot,
+                      }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 1.05, ease: [0.16, 1, 0.3, 1] }}
+                      className="absolute"
+                    >
+                      <ellipse cx="8" cy="8" rx="4" ry="7" fill={petal.color} />
+                    </motion.svg>
+                  ))}
+                </AnimatePresence>
               </div>
 
-              {submitState === 'success' && (
-                <div
-                  role="status"
-                  className="rounded-xl border border-accent-primary/40 bg-bg-main p-4 flex items-start gap-3"
-                >
-                  <CheckCircle2 className="w-5 h-5 text-accent-primary shrink-0 mt-0.5" aria-hidden="true" />
-                  <p className="text-sm text-ink-main">
-                    Thank you! Your inquiry has been delivered to the configured submission endpoint.
-                  </p>
-                </div>
-              )}
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[var(--border-hairline)]">
+                <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-aubergine">
+                  Send a Note
+                </h2>
+                <span className="font-mono text-[11px] px-3 py-1 rounded-full border border-[var(--border-hairline)] text-gold-ink">
+                  {hasEndpoint ? 'Form Active' : 'Placeholder Endpoint'}
+                </span>
+              </div>
 
-              {submitState === 'error' && (
-                <div
-                  role="alert"
-                  className="rounded-xl border border-accent-coral bg-bg-main p-4 flex items-start gap-3"
-                >
-                  <AlertCircle className="w-5 h-5 text-accent-coral-ink shrink-0 mt-0.5" aria-hidden="true" />
-                  <p className="text-sm text-ink-main">{submitError}</p>
-                </div>
-              )}
-
-              <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
+              <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <label htmlFor="contact-name" className="block text-xs font-mono uppercase tracking-[0.12em] text-ink-main">
+                  <div className="relative">
+                    <input
+                      id="c-name"
+                      type="text"
+                      placeholder=" "
+                      {...register('name')}
+                      className="peer w-full min-h-[54px] px-4 pt-5 pb-1.5 rounded-2xl border border-[var(--border-aubergine)] bg-canvas/75 text-sm text-aubergine focus:border-orchid focus:outline-none"
+                    />
+                    <label
+                      htmlFor="c-name"
+                      className="pointer-events-none absolute left-4 top-2 text-[11px] font-mono uppercase tracking-[0.12em] text-aubergine-muted transition-all peer-placeholder-shown:top-4 peer-placeholder-shown:text-sm peer-placeholder-shown:font-sans peer-placeholder-shown:normal-case peer-focus:top-2 peer-focus:text-[11px] peer-focus:font-mono peer-focus:uppercase peer-focus:text-orchid"
+                    >
                       Your Name
                     </label>
-                    <input
-                      id="contact-name"
-                      type="text"
-                      {...register('name')}
-                      placeholder="Recruiter or collaborator name"
-                      className="w-full min-h-[46px] px-3.5 rounded-xl border border-line-light bg-bg-main text-sm text-ink-main focus:border-accent-primary focus:outline-none"
-                    />
                     {errors.name && (
-                      <p className="text-xs text-accent-coral-ink">{errors.name.message}</p>
+                      <p className="text-xs text-orchid mt-1">{errors.name.message}</p>
                     )}
                   </div>
 
-                  <div className="space-y-1.5">
-                    <label htmlFor="contact-email" className="block text-xs font-mono uppercase tracking-[0.12em] text-ink-main">
+                  <div className="relative">
+                    <input
+                      id="c-email"
+                      type="email"
+                      placeholder=" "
+                      {...register('email')}
+                      className="peer w-full min-h-[54px] px-4 pt-5 pb-1.5 rounded-2xl border border-[var(--border-aubergine)] bg-canvas/75 text-sm text-aubergine focus:border-orchid focus:outline-none"
+                    />
+                    <label
+                      htmlFor="c-email"
+                      className="pointer-events-none absolute left-4 top-2 text-[11px] font-mono uppercase tracking-[0.12em] text-aubergine-muted transition-all peer-placeholder-shown:top-4 peer-placeholder-shown:text-sm peer-placeholder-shown:font-sans peer-placeholder-shown:normal-case peer-focus:top-2 peer-focus:text-[11px] peer-focus:font-mono peer-focus:uppercase peer-focus:text-orchid"
+                    >
                       Email Address
                     </label>
-                    <input
-                      id="contact-email"
-                      type="email"
-                      {...register('email')}
-                      placeholder="name@company.com"
-                      className="w-full min-h-[46px] px-3.5 rounded-xl border border-line-light bg-bg-main text-sm text-ink-main focus:border-accent-primary focus:outline-none"
-                    />
                     {errors.email && (
-                      <p className="text-xs text-accent-coral-ink">{errors.email.message}</p>
+                      <p className="text-xs text-orchid mt-1">{errors.email.message}</p>
                     )}
                   </div>
                 </div>
 
-                <div className="space-y-1.5">
-                  <label htmlFor="contact-subject" className="block text-xs font-mono uppercase tracking-[0.12em] text-ink-main">
-                    Topic / Opportunity
-                  </label>
+                <div className="relative">
                   <input
-                    id="contact-subject"
+                    id="c-topic"
                     type="text"
-                    {...register('subject')}
-                    placeholder="Backend Internship / Project Collaboration"
-                    className="w-full min-h-[46px] px-3.5 rounded-xl border border-line-light bg-bg-main text-sm text-ink-main focus:border-accent-primary focus:outline-none"
+                    placeholder=" "
+                    {...register('topic')}
+                    className="peer w-full min-h-[54px] px-4 pt-5 pb-1.5 rounded-2xl border border-[var(--border-aubergine)] bg-canvas/75 text-sm text-aubergine focus:border-orchid focus:outline-none"
                   />
-                  {errors.subject && (
-                    <p className="text-xs text-accent-coral-ink">{errors.subject.message}</p>
+                  <label
+                    htmlFor="c-topic"
+                    className="pointer-events-none absolute left-4 top-2 text-[11px] font-mono uppercase tracking-[0.12em] text-aubergine-muted transition-all peer-placeholder-shown:top-4 peer-placeholder-shown:text-sm peer-placeholder-shown:font-sans peer-placeholder-shown:normal-case peer-focus:top-2 peer-focus:text-[11px] peer-focus:font-mono peer-focus:uppercase peer-focus:text-orchid"
+                  >
+                    Opportunity or Topic
+                  </label>
+                  {errors.topic && (
+                    <p className="text-xs text-orchid mt-1">{errors.topic.message}</p>
                   )}
                 </div>
 
-                <div className="space-y-1.5">
-                  <label htmlFor="contact-message" className="block text-xs font-mono uppercase tracking-[0.12em] text-ink-main">
+                <div className="relative">
+                  <textarea
+                    id="c-message"
+                    rows={4}
+                    placeholder=" "
+                    {...register('message')}
+                    className="peer w-full px-4 pt-6 pb-2 rounded-2xl border border-[var(--border-aubergine)] bg-canvas/75 text-sm text-aubergine focus:border-orchid focus:outline-none resize-y"
+                  />
+                  <label
+                    htmlFor="c-message"
+                    className="pointer-events-none absolute left-4 top-2 text-[11px] font-mono uppercase tracking-[0.12em] text-aubergine-muted transition-all peer-placeholder-shown:top-4 peer-placeholder-shown:text-sm peer-placeholder-shown:font-sans peer-placeholder-shown:normal-case peer-focus:top-2 peer-focus:text-[11px] peer-focus:font-mono peer-focus:uppercase peer-focus:text-orchid"
+                  >
                     Message
                   </label>
-                  <textarea
-                    id="contact-message"
-                    rows={4}
-                    {...register('message')}
-                    placeholder="Share role details, interview timelines, or collaboration ideas..."
-                    className="w-full p-3.5 rounded-xl border border-line-light bg-bg-main text-sm text-ink-main focus:border-accent-primary focus:outline-none resize-y"
-                  />
                   {errors.message && (
-                    <p className="text-xs text-accent-coral-ink">{errors.message.message}</p>
+                    <p className="text-xs text-orchid mt-1">{errors.message.message}</p>
                   )}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3 pt-2">
-                  <button
+                {statusMessage && (
+                  <p
+                    role="status"
+                    className="text-xs font-medium text-aubergine flex items-center gap-2 rounded-xl bg-orchid-blush/50 border border-[var(--border-hairline)] px-3.5 py-2.5"
+                  >
+                    <Check className="w-4 h-4 text-orchid shrink-0" aria-hidden="true" />
+                    <span>{statusMessage}</span>
+                  </p>
+                )}
+
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  <MagneticButton
                     type="submit"
-                    disabled={!hasEndpoint || submitState === 'loading'}
-                    className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 rounded-full bg-accent-primary text-white text-sm font-semibold hover:bg-accent-hover disabled:opacity-45 disabled:cursor-not-allowed transition-colors"
+                    disabled={!hasEndpoint || submitting}
+                    className="inline-flex items-center gap-2 min-h-[48px] px-6 rounded-full bg-orchid text-white text-sm font-medium hover:bg-orchid-hover disabled:opacity-45 disabled:cursor-not-allowed transition-colors"
                   >
                     <Send className="w-4 h-4" aria-hidden="true" />
                     <span>
-                      {submitState === 'loading'
+                      {submitting
                         ? 'Sending...'
                         : hasEndpoint
                           ? 'Send Message'
-                          : 'Endpoint Not Configured'}
+                          : 'Configure Endpoint to Send'}
                     </span>
-                  </button>
+                  </MagneticButton>
 
-                  <button
-                    type="button"
-                    onClick={copyInquiryTemplate}
-                    className="inline-flex items-center justify-center gap-2 min-h-[46px] px-5 rounded-full border border-line-light bg-bg-main text-ink-main text-sm font-medium hover:border-accent-primary transition-colors"
+                  <MagneticButton
+                    onClick={handleCopyDraft}
+                    className="inline-flex items-center gap-2 min-h-[48px] px-5 rounded-full glass-panel text-sm font-medium text-aubergine hover:border-orchid transition-colors"
                   >
-                    <Copy className="w-4 h-4" aria-hidden="true" />
-                    <span>Copy Draft Text</span>
-                  </button>
+                    <Copy className="w-4 h-4 text-orchid" aria-hidden="true" />
+                    <span>Copy Inquiry Draft</span>
+                  </MagneticButton>
                 </div>
               </form>
             </div>
           </div>
         </div>
-      </section>
-
-      <ToastBanner message={toastMsg} tone="info" />
-    </div>
+      </div>
+    </section>
   );
 }

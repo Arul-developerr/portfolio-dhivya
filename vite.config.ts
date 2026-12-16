@@ -4,12 +4,14 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   plugins: [react()],
   build: {
+    sourcemap: false,
     chunkSizeWarningLimit: 900,
     rollupOptions: {
       output: {
         manualChunks: {
           vendor: ['react', 'react-dom', 'react-router-dom'],
-          motion: ['gsap', 'motion'],
+          motion: ['framer-motion', 'gsap', 'lenis'],
+          physics: ['matter-js'],
           three: ['three', '@react-three/fiber'],
         },
       },

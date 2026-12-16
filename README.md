@@ -1,32 +1,8 @@
-# Dhivyadharshini Ramesh — Backend Developer Portfolio
+# portfolio-dhivya
 
-A multi-page personal developer portfolio built with React, TypeScript, Vite, Tailwind CSS, GSAP, Motion, and React Three Fiber.
+A luxury-editorial, high-performance portfolio for **Dhivyadharshini Ramesh** (*Aspiring Backend Developer*), built with React, TypeScript, Vite, Tailwind CSS, Framer Motion, GSAP ScrollTrigger, Lenis, Matter.js, and lazy-loaded Three.js / React Three Fiber.
 
-## Routes
-
-- `/` — Home (asymmetric hero with interactive backend pipeline, verified credibility metrics, about preview, featured projects, skills topology preview, achievements preview, and contact invitation)
-- `/about` — Profile, academic standing, career goal, engineering interests, and 3D layered stack view
-- `/projects` — Searchable and category-filterable catalogue of all 10 projects
-- `/projects/:slug` — Editorial case study pages for every project (distinguishing verified scope from conceptual architecture)
-- `/skills` — Interactive system architecture topology & categorized technical skills
-- `/showcase` — Interactive 10-project exhibition (perspective drag & keyboard deck on desktop, swipeable scroll-snap cards on mobile)
-- `/journey` — 8-chapter chronological learning journey paired with a scroll-synchronized progression dial
-- `/achievements` — Verified metrics and certification entries (NPTEL, Oracle, IBM, HackerRank)
-- `/resume` — Recruiter-ready HTML résumé with Print/Save-to-PDF and copy-text support
-- `/contact` — Location, configurable social destinations, and Zod-validated contact form (ready to bind to a real submission endpoint)
-
-## Centralized Content Configuration
-
-All personal facts, projects, skills, certifications, and configurable links live in `src/data/`:
-
-- `src/data/profile.ts` — Name, education, metrics, summary, and configurable `portraitUrl`, `resumePdfUrl`, `contactEndpoint`, and `socialLinks` (`VITE_GITHUB_URL`, `VITE_LINKEDIN_URL`, `VITE_CONTACT_EMAIL`, `VITE_CONTACT_ENDPOINT`)
-- `src/data/projects.ts` — All 10 verified project entries, features, confirmed stacks, and conceptual architecture models
-- `src/data/skills.ts` — Skill groups and interactive architecture graph connections
-- `src/data/journey.ts` — 8 verified learning chapters
-- `src/data/achievements.ts` — Certification providers and optional certificate file URLs
-- `src/data/assistantFaq.ts` — Deterministic local portfolio guide queries grounded in verified portfolio data
-
-## Development & Build
+## Running Locally
 
 ```bash
 npm install
@@ -36,8 +12,25 @@ npm run build
 npm run preview
 ```
 
-## Deployment
+## Editing Portfolio Content
 
-Both `vercel.json` and `public/_redirects` are included so client-side routes resolve cleanly on static hosts (Vercel, Netlify, Cloudflare Pages) upon direct URL entry or browser refresh.
+Edit `src/data/portfolioData.ts` to update:
+- Personal details, rotating roles, portrait image path (`portraitUrl`), and downloadable résumé path (`resumePdfUrl`)
+- All 10 projects (`coverImage`, `githubUrl`, `liveDemoUrl`, features, and tech stack)
+- Skills, Experience & Education timeline, 8 Journey chapters, Certificates (`imageUrl` for lightbox), and Contact destinations (`email`, `linkedin`, `github`, `formEndpoint`)
 
-# portfolio-dhivya
+## Deployment (Vercel / Netlify)
+
+- **Vercel**: Connect the repository (`vercel.json` is already configured). Build command: `npm run build`, output directory: `dist`.
+- **Netlify**: Drag-and-drop `dist/` or connect GitHub (`public/_redirects` is configured). Build command: `npm run build`, publish directory: `dist`.
+
+## Optional Android APK Packaging (Capacitor)
+
+```bash
+npm install @capacitor/core @capacitor/cli @capacitor/android
+npx cap init "Dhivya Portfolio" "dev.dhivya.portfolio" --web-dir dist
+npm run build
+npx cap add android
+npx cap sync android
+npx cap open android
+```

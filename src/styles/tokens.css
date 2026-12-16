@@ -1,40 +1,51 @@
 :root {
-  /* Core Brand Palette */
-  --bg-main: #F3F5FA;
-  --surface-white: #FFFFFF;
-  --bg-dark: #111A30;
-  --surface-dark: #1B2640;
+  /* Light Mode: Warm Ivory, Rose-Orchid, Soft Lavender, Peach Glow, Aubergine, Champagne Gold */
+  --bg-canvas: #FFF8F3;
+  --bg-elevated: #FFFDFB;
+  --bg-glass: rgba(255, 248, 243, 0.8);
+  --bg-mesh-blush: rgba(194, 65, 127, 0.14);
+  --bg-mesh-lavender: rgba(184, 161, 232, 0.24);
+  --bg-mesh-peach: rgba(255, 201, 181, 0.34);
 
-  /* Accents */
-  --accent-primary: #3548F4;
-  --accent-primary-hover: #2536D9;
-  --accent-secondary: #BEC8FF;
-  --accent-coral: #FF806B;
-  --accent-coral-ink: #B53624;
+  --text-primary: #2B1330;
+  --text-secondary: #624768;
 
-  /* Typography & Borders */
-  --text-main: #111A30;
-  --text-secondary: #535E75;
-  --text-on-dark: #F3F5FA;
-  --text-muted-on-dark: #B6C2DE;
-  --border-light: #D6DBE7;
-  --border-dark: #2B395B;
+  --accent-primary: #C2417F;
+  --accent-primary-hover: #A8316B;
+  --accent-rose-soft: #E882B2;
+  --accent-secondary: #B8A1E8;
+  --accent-peach: #FFC9B5;
+  --accent-gold: #D4A95A;
+  --accent-gold-ink: #8A641E;
 
-  /* Semantic Surfaces & Elevation */
-  --shadow-card: 0 12px 32px -12px rgba(17, 26, 48, 0.08);
-  --shadow-card-hover: 0 22px 44px -14px rgba(53, 72, 244, 0.16);
-  --shadow-dark: 0 24px 54px -16px rgba(6, 10, 22, 0.55);
+  --border-hairline: rgba(212, 169, 90, 0.38);
+  --border-aubergine: rgba(43, 19, 48, 0.12);
+  --shadow-soft: 0 20px 50px -20px rgba(43, 19, 48, 0.14);
+  --shadow-glow: 0 16px 36px -12px rgba(194, 65, 127, 0.28);
+}
 
-  /* Typography Fluid Scale */
-  --text-hero: clamp(2.5rem, 5.2vw + 0.65rem, 6.25rem);
-  --text-section: clamp(1.75rem, 2.8vw + 0.75rem, 3.75rem);
-  --text-subdisplay: clamp(1.375rem, 1.5vw + 0.75rem, 2.25rem);
-  --text-body: clamp(1rem, 0.25vw + 0.9375rem, 1.125rem);
+html.dark {
+  /* Dark Mode: Midnight Plum with Glowing Rose & Lavender Orbs */
+  --bg-canvas: #170B1E;
+  --bg-elevated: #23122D;
+  --bg-glass: rgba(35, 18, 45, 0.82);
+  --bg-mesh-blush: rgba(194, 65, 127, 0.24);
+  --bg-mesh-lavender: rgba(184, 161, 232, 0.22);
+  --bg-mesh-peach: rgba(255, 201, 181, 0.12);
 
-  /* Motion Timing */
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --dur-fast: 150ms;
-  --dur-card: 240ms;
-  --dur-menu: 380ms;
-  --dur-reveal: 560ms;
+  --text-primary: #FAF3F7;
+  --text-secondary: #D4C1D9;
+
+  --accent-primary: #E96DA6;
+  --accent-primary-hover: #C2417F;
+  --accent-rose-soft: #F39AC3;
+  --accent-secondary: #CBB7F3;
+  --accent-peach: #FFD4C4;
+  --accent-gold: #D4A95A;
+  --accent-gold-ink: #E5BF78;
+
+  --border-hairline: rgba(212, 169, 90, 0.3);
+  --border-aubergine: rgba(250, 243, 247, 0.14);
+  --shadow-soft: 0 24px 60px -20px rgba(8, 2, 12, 0.72);
+  --shadow-glow: 0 16px 40px -10px rgba(233, 109, 166, 0.28);
 }

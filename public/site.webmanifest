@@ -1,10 +1,10 @@
 {
   "name": "Dhivyadharshini Ramesh — Portfolio",
-  "short_name": "DR Portfolio",
+  "short_name": "Dhivya Portfolio",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F3F5FA",
-  "theme_color": "#111A30",
+  "background_color": "#FFF8F3",
+  "theme_color": "#C2417F",
   "icons": [
     {
       "src": "/favicon.svg",

@@ -1,112 +1,194 @@
-import { lazy, Suspense } from 'react';
-import { PROFILE } from '../data/profile';
-import { SKILL_GROUPS } from '../data/skills';
-import { useDocumentMeta } from '../hooks/useDocumentMeta';
-import { SectionHeading } from '../components/ui/SectionHeading';
-import { DataFlowSkillCanvas } from '../components/visualizations/DataFlowSkillCanvas';
-import { ButtonLink } from '../components/ui/ButtonLink';
+import { lazy, Suspense, useState } from 'react';
+import { Grid, Sparkles } from 'lucide-react';
+import { PORTFOLIO_DATA, SkillItem } from '../data/portfolioData';
+import { useDeviceCapabilities } from '../hooks/useDeviceCapabilities';
+import { usePageSeo } from '../hooks/usePageSeo';
+import { PageHeaderBanner } from '../components/PageHeaderBanner';
+import { getSkillIcon } from '../components/skillIcons';
 
-const SystemTopology3D = lazy(() =>
-  import('../components/visualizations/SystemTopology3D').then((m) => ({
-    default: m.SystemTopology3D,
+const SkillsMatterCanvas = lazy(() =>
+  import('../components/SkillsMatterCanvas').then((m) => ({
+    default: m.SkillsMatterCanvas,
   })),
 );
 
+const SKILL_GROUP_ORDER: SkillItem['group'][] = [
+  'Programming',
+  'Backend',
+  'Databases',
+  'Frontend',
+  'Additional Areas',
+];
+
 export function SkillsPage() {
-  useDocumentMeta({
-    title: `Technical Skills — ${PROFILE.fullName}`,
+  usePageSeo({
+    title: `Skills — ${PORTFOLIO_DATA.owner.name}`,
     description:
-      'Interactive system map and categorized technical stack covering Java, SQL, REST APIs, DBMS, MongoDB, React, Next.js, AI applications, and problem solving.',
+      'Interactive Matter.js physics skill bubbles and categorized backend, database, frontend, and problem-solving skills.',
   });
+
+  const { enablePhysics } = useDeviceCapabilities();
+  const [physicsOn, setPhysicsOn] = useState(true);
+  const [selectedSkill, setSelectedSkill] = useState<SkillItem>(PORTFOLIO_DATA.skills[0]);
+
+  const showPhysics = enablePhysics && physicsOn;
 
   return (
     <div>
-      {/* Header */}
-      <section className="bg-bg-main bg-tech-grid-light border-b border-line-light py-14 sm:py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-8 space-y-4">
-              <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent-primary font-semibold flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-accent-coral" aria-hidden="true" />
-                <span>Technical Stack &amp; Architecture</span>
+      <PageHeaderBanner
+        kicker="Technical Stack · Interactive Playground"
+        titleBefore="The stack,"
+        titleItalic="in your hands"
+        subtitle={
+          showPhysics
+            ? 'Drag and toss the physics bubbles below, or switch to a calm structured grid.'
+            : 'Select any technology card to inspect how it fits into backend and full-stack software.'
+        }
+        rightSlot={
+          enablePhysics ? (
+            <button
+              type="button"
+              onClick={() => setPhysicsOn((v) => !v)}
+              className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full glass-panel text-xs font-mono uppercase tracking-[0.14em] text-aubergine hover:border-orchid transition-colors"
+            >
+              {physicsOn ? (
+                <>
+                  <Grid className="w-4 h-4 text-orchid" aria-hidden="true" />
+                  <span>Calm Grid View</span>
+                </>
+              ) : (
+                <>
+                  <Sparkles className="w-4 h-4 text-orchid" aria-hidden="true" />
+                  <span>Physics Bubbles</span>
+                </>
+              )}
+            </button>
+          ) : undefined
+        }
+      />
+
+      <section className="py-12 sm:py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          {/* Interactive Physics or Gentle Grid */}
+          {showPhysics ? (
+            <Suspense
+              fallback={
+                <div className="h-[420px] rounded-3xl glass-panel flex items-center justify-center font-mono text-xs text-aubergine-muted">
+                  Loading physics playground...
+                </div>
+              }
+            >
+              <SkillsMatterCanvas
+                selectedId={selectedSkill.id}
+                onSelect={(skill) => setSelectedSkill(skill)}
+              />
+            </Suspense>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
+              {PORTFOLIO_DATA.skills.map((skill) => {
+                const Icon = getSkillIcon(skill.id);
+                const active = skill.id === selectedSkill.id;
+                return (
+                  <button
+                    key={skill.id}
+                    type="button"
+                    onClick={() => setSelectedSkill(skill)}
+                    aria-pressed={active}
+                    className={`min-h-[104px] rounded-3xl glass-panel p-5 text-left flex flex-col justify-between gap-2 transition-transform hover:-translate-y-0.5 ${
+                      active
+                        ? 'border-orchid ring-2 ring-orchid/30'
+                        : 'hover:border-orchid'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between w-full">
+                      <Icon className="w-4 h-4 text-orchid" aria-hidden="true" />
+                      <span className="font-mono text-[10px] uppercase text-gold-ink">
+                        {skill.group}
+                      </span>
+                    </div>
+                    <span className="font-serif text-2xl font-semibold text-aubergine">
+                      {skill.name}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Selected Skill Readout */}
+          <div className="rounded-3xl glass-panel p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <p className="font-mono text-xs uppercase tracking-[0.14em] text-orchid font-medium">
+                {selectedSkill.group} · {selectedSkill.focusTag}
               </p>
-              <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-ink-main">
-                How core{' '}
-                <span className="font-editorial-italic font-normal text-accent-primary">
-                  technologies
-                </span>{' '}
-                work together
-              </h1>
-              <p className="text-base sm:text-lg text-ink-secondary max-w-[60ch] leading-relaxed">
-                Organized by architectural responsibility—from programming languages and database engines to REST API contracts, React/Next.js interfaces, and applied AI features.
+              <h2 className="font-serif text-3xl font-semibold text-aubergine">
+                {selectedSkill.name}
+              </h2>
+              <p className="text-sm sm:text-base text-aubergine-muted">
+                {selectedSkill.summary}
               </p>
             </div>
-
-            <div className="lg:col-span-4 h-[210px]">
-              <Suspense
-                fallback={
-                  <div className="w-full h-full rounded-2xl bg-bg-dark border border-line-dark" />
-                }
-              >
-                <SystemTopology3D />
-              </Suspense>
+            <div className="flex flex-wrap gap-1.5 sm:max-w-sm justify-start sm:justify-end">
+              {PORTFOLIO_DATA.skills.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => setSelectedSkill(s)}
+                  className={`text-xs font-mono px-3 py-1 rounded-full border transition-colors ${
+                    s.id === selectedSkill.id
+                      ? 'bg-orchid text-white border-orchid'
+                      : 'border-[var(--border-aubergine)] text-aubergine-muted hover:text-aubergine'
+                  }`}
+                >
+                  {s.name}
+                </button>
+              ))}
             </div>
           </div>
 
-          <DataFlowSkillCanvas />
-        </div>
-      </section>
-
-      {/* Categorized Groups */}
-      <section className="bg-surface-white py-16 sm:py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          <SectionHeading
-            label="Skill Categories"
-            title="Verified areas of study and practical application"
-            italicWord="practical"
-            subtitle="Presented honestly by functional role without arbitrary mastery percentages."
-            action={
-              <ButtonLink to="/projects" variant="primary" icon="arrow">
-                See Applied Projects
-              </ButtonLink>
-            }
-          />
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {SKILL_GROUPS.map((group, idx) => (
-              <article
-                key={group.id}
-                className="rounded-2xl border border-line-light bg-bg-main/70 p-6 sm:p-7 flex flex-col justify-between gap-5"
-              >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs text-accent-primary font-semibold">
-                      0{idx + 1}
-                    </span>
-                    <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-secondary">
-                      {group.items.length} {group.items.length === 1 ? 'skill' : 'skills'}
-                    </span>
-                  </div>
-                  <h3 className="font-display text-2xl font-bold text-ink-main">
-                    {group.title}
-                  </h3>
-                  <p className="text-sm text-ink-secondary leading-relaxed">
-                    {group.description}
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap gap-2 pt-3 border-t border-line-light">
-                  {group.items.map((item) => (
-                    <span
-                      key={item}
-                      className="font-mono text-xs font-medium px-3 py-1.5 rounded-lg bg-surface-white border border-line-light text-ink-main"
-                    >
-                      {item}
-                    </span>
-                  ))}
-                </div>
-              </article>
-            ))}
+          {/* Categorized Skill Directory */}
+          <div className="space-y-6">
+            <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-aubergine">
+              Categorized Skill Stack
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {SKILL_GROUP_ORDER.map((group) => {
+                const items = PORTFOLIO_DATA.skills.filter((s) => s.group === group);
+                return (
+                  <article key={group} className="rounded-3xl glass-panel p-6 space-y-4">
+                    <h3 className="font-serif text-2xl font-semibold text-aubergine">
+                      {group}
+                    </h3>
+                    <div className="space-y-3">
+                      {items.map((item) => {
+                        const Icon = getSkillIcon(item.id);
+                        return (
+                          <div
+                            key={item.id}
+                            className="rounded-2xl border border-[var(--border-aubergine)] bg-canvas/70 p-3.5 flex items-start justify-between gap-3"
+                          >
+                            <div className="flex items-start gap-2.5">
+                              <Icon className="w-4 h-4 text-orchid shrink-0 mt-1" aria-hidden="true" />
+                              <div>
+                                <p className="font-medium text-sm text-aubergine">
+                                  {item.name}
+                                </p>
+                                <p className="text-xs text-aubergine-muted mt-0.5">
+                                  {item.summary}
+                                </p>
+                              </div>
+                            </div>
+                            <span className="shrink-0 font-mono text-[10px] uppercase px-2 py-0.5 rounded-full bg-orchid-blush text-orchid font-medium">
+                              {item.focusTag}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
           </div>
         </div>
       </section>
